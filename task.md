@@ -7,7 +7,9 @@ This file records finished work. [plan.md](plan.md) says what to do next.
 1. At the end of each working day, copy the empty entry from the bottom of this file.
 2. Paste it at the top of the work log, so the newest day comes first.
 3. Write only what is finished and tested. Put the rest under "Not finished".
-4. Update "Where I am now", and tick the same tasks in [plan.md](plan.md).
+4. Go through the rules check. The full rules are at the end of [plan.md](plan.md).
+5. Update "Where I am now", and tick the same tasks in [plan.md](plan.md).
+6. Commit.
 
 ## Where I am now
 
@@ -15,10 +17,10 @@ This file records finished work. [plan.md](plan.md) says what to do next.
 |---|---|
 | Last updated | 12 December 2026 |
 | Finished | Planning and design |
-| Now on | Day 1: Set up the project |
+| Now on | Day 1: Set up the project (2 of 4 tasks finished) |
 | Days finished | 0 of 70 |
 | Next task | Create the GitHub, Supabase and Clerk accounts, then push the code to a private repository |
-| Blocked by | Nothing |
+| Waiting for | The accounts. Day 2 starts after the push, because of rule 1 |
 
 No application code is written yet.
 
@@ -48,9 +50,23 @@ No application code is written yet.
 
 **Not finished**
 
-- [ ] Make new terminals use Node.js 26. They still start 23.3.0 (before Day 4)
-- [ ] Create the GitHub, Supabase and Clerk accounts, with two-step login (Day 1)
-- [ ] Create a private GitHub repository and push (Day 1)
+- [ ] **Create the accounts** (Day 1)
+  - [ ] GitHub, with two-step login
+  - [ ] Supabase, with two-step login
+  - [ ] Clerk, with two-step login
+- [ ] **Upload the code** (Day 1)
+  - [ ] Check that the name and email on the first commit are the right ones
+  - [ ] Create an empty, private GitHub repository called `careerpilot`
+  - [ ] Push, then check on GitHub that it says "Private"
+- [ ] **Make new terminals use Node.js 26** (before Day 4). They still start 23.3.0
+
+**Rules check**
+
+- [ ] 1. Finished and tested before the next task: Day 1 is still open
+- [x] 2. Work committed
+- [x] 3. No password, key or real resume in Git
+- [x] 4. "Wrong user" tests: no new table, page or endpoint today
+- [x] 5. Code and amendment agree: no application code yet
 
 ### 12 December 2026: Planning and design (before Day 1)
 
@@ -106,6 +122,14 @@ No application code is written yet.
 **Not finished**
 
 - [ ] <task, and the day you will do it>
+
+**Rules check**
+
+- [ ] 1. Finished and tested before the next task
+- [ ] 2. Work committed
+- [ ] 3. No password, key or real resume in Git
+- [ ] 4. Every new table, page and endpoint has a "wrong user" test
+- [ ] 5. Code and amendment agree
 
 **Hours:** <number>
 ```
