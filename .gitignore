@@ -1,0 +1,28 @@
+# Secrets. Only an example file without real values may be committed.
+.env*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+
+# Java and Maven
+target/
+*.class
+*.log
+
+# Node.js and Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
+# Editors and operating systems
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local files written by a VS Code extension
+.github/modernize/
