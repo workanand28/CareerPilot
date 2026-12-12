@@ -61,10 +61,10 @@ Read first: A 2 and A 3, B 4 and B 11.
   - [x] Add a `.gitignore` for `.env*`, `target/`, `node_modules/` and `.next/`
   - [x] Create the folders `apps/web` and `services/backend`
   - [x] Write a short `README.md` that says how to run the project
-- [ ] **Upload it**
+- [x] **Upload it**
   - [x] Make the first commit
-  - [ ] Create the GitHub repository. It is public, so the confidential blueprint PDF stays out of Git
-  - [ ] Push
+  - [x] Create the GitHub repository. It is public, so the confidential blueprint PDF stays out of Git
+  - [x] Push
 
 **Done when:** the code is on GitHub, and the repository holds no password, key or confidential file.
 

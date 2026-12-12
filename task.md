@@ -8,7 +8,7 @@ What is built, how it was tested, and what is still open. Newest day first.
 
 ## Status on 12 December 2026
 
-**Now:** Day 1 of 70, with 2 of 4 tasks finished. There is no application code yet.
+**Now:** Day 1 of 70, with 3 of 4 tasks finished. There is no application code yet.
 
 | Part | State | Where |
 |---|---|---|
@@ -18,9 +18,9 @@ What is built, how it was tested, and what is still open. Newest day first.
 | Backend | Not started (Day 2) | `services/backend` |
 | Website | Not started (Day 4) | `apps/web` |
 | CI | Not started (Day 6) | |
-| GitHub | **Not pushed.** The code exists on one computer only | `origin` is set to `github.com/workanand28/careerpilot` |
+| GitHub | Pushed. The repository is public | [workanand28/CareerPilot](https://github.com/workanand28/CareerPilot) |
 
-**Blocked:** the push. GitHub answers "Repository not found" for `origin`, so the repository has to be created first. Day 2 starts after Day 1 is finished.
+**Next:** create the Supabase and Clerk accounts. Day 2 starts after Day 1 is finished.
 
 ---
 
@@ -40,26 +40,26 @@ What is built, how it was tested, and what is still open. Newest day first.
   - [x] Added a `.gitignore` for `.env*`, key files and build output. `.env.example` is allowed
   - [x] Created `apps/web` and `services/backend`
   - [x] Wrote the README
-  - [x] Made the first commit, `d833a5d`
+  - [x] Made the first commit
+- [x] **Upload**
+  - [x] Removed the confidential v1.0 blueprint from the Git history and added it to `.gitignore`
+  - [x] Pushed `main` to the public GitHub repository
 
 **Tested**
 
 - Exported the staged files to an empty folder and ran the README command there: `passed=171 failed=0`.
-- Searched the staged text files for keys, tokens and passwords: none found.
+- Searched every commit for keys, tokens, passwords and the blueprint before the push: none found.
+- Cloned the public repository without signing in and ran the tests: `passed=171 failed=0`.
 
 **Good to know**
 
+- The repository is public. The v1.0 blueprint ("B" in the plan) is confidential and must never be committed. Ask the project owner for it.
 - `apps/web` and `services/backend` each hold only a `.gitignore`. Do not add a `.gitkeep` or a README to `apps/web`: `create-next-app` refuses a folder that contains one.
 - New terminals still start Node.js 23.3.0, because `fnm` is not in the PowerShell profile.
 
 **Still open**
 
-- [ ] **Accounts**
-  - [ ] Supabase and Clerk
-  - [ ] Two-step login on GitHub, Supabase and Clerk
-- [ ] **Upload**
-  - [ ] Create the GitHub repository, without any files
-  - [ ] Push `main`
+- [ ] **Accounts:** create Supabase and Clerk, and finish the account setup in the plan
 - [ ] **Node.js 26 in new terminals** (before Day 4)
 
 ### Before Day 1: Design, schema and plan (12 December 2026)
