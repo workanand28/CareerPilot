@@ -8,25 +8,69 @@ What is built, how it was tested, and what is still open. Newest day first.
 
 ## Status on 12 December 2026
 
-**Now:** Day 1 of 70, with 3 of 4 tasks finished. There is no application code yet.
+**Now:** Day 2 of 70 is finished. Day 1 still waits for the Supabase and Clerk accounts.
 
 | Part | State | Where |
 |---|---|---|
 | Design | Ready. A 14 lists the open decisions | `docs/spec` |
 | Database schema | Revision 3, 48 tables. Tested on embedded PostgreSQL 17.12, not yet with Flyway or on Supabase | `docs/spec/sql` |
 | Schema tests | 171 passed, 0 failed | `docs/spec/sql/schema-check` |
-| Backend | Not started (Day 2) | `services/backend` |
+| Backend | Starts, checks for a token and answers errors in one format. No features yet. 25 tests passed | `services/backend` |
 | Website | Not started (Day 4) | `apps/web` |
 | CI | Not started (Day 6) | |
 | GitHub | Pushed. The repository is public | [workanand28/CareerPilot](https://github.com/workanand28/CareerPilot) |
 
-**Next:** create the Supabase and Clerk accounts. Day 2 starts after Day 1 is finished.
+**Next:** Day 3, the database. It needs the Supabase account.
 
 ---
 
 ## Log
 
 <!-- Paste new entries directly below this line. -->
+
+### Day 2: Start the backend (12 December 2026)
+
+**Done**
+
+- [x] **Spring Boot project** in `services/backend`
+  - [x] Spring Boot 4.2.0, Maven, Java 21, package `com.careerpilot`
+  - [x] Web, Validation, Actuator, Security and OAuth2 Resource Server
+- [x] **Settings**
+  - [x] `application.yml` for every environment, `application-dev.yml` for your computer, `application-prod.yml` for the live service
+  - [x] `CLERK_ISSUER` and `PORT` come from environment variables, or from `.env` in development
+- [x] **Security** in `security/SecurityConfig`
+  - [x] Only `/actuator/health` is open. Every other address answers 401 without a token
+- [x] **Errors** in `common/error`
+  - [x] Every error has the six fields of B 8.10
+  - [x] `ErrorCode` holds the general codes. Add the codes of each feature there (Appendix A of the amendment)
+- [x] **Trace ids** in `common/trace`
+  - [x] Each request gets an id. It is in the error body, in the `X-Trace-Id` header and in the log
+
+**Tested**
+
+- `mvn verify`: 25 passed, 0 failed. The tests send real HTTP requests to a running server.
+- Broke the code on purpose in 6 ways, such as opening every address. The tests caught all 6.
+- Ran the application with the `dev` and `prod` settings. Health answered `UP` both times.
+
+**Good to know**
+
+- The packaged application does not start without `CLERK_ISSUER`. This is on purpose.
+- Throw `ApiException` from a service to send a code and a message. The user sees the message.
+- Spring Security 7 opens `/.well-known/oauth-protected-resource` by itself. `SecurityConfig` removes it, and a test checks this.
+- While Clerk cannot be reached, a request with a token answers 500, not 401. Decide on Day 5 if 503 is better.
+- Tomcat refuses an address that is not valid HTTP, such as `/[`, before it reaches our code. The answer is a plain 400 page without our format.
+
+**Still open**
+
+- [ ] Check real Clerk tokens (Day 5)
+
+**Rules check**
+
+- [ ] Finished and tested before the next task: Day 2 is, but Day 1 still waits for the accounts
+- [x] No password, key or real resume in Git
+- [x] Every new table, page and endpoint has a "wrong user" test: none needed, because health holds no user data
+- [x] Code and amendment agree
+- [x] Work committed
 
 ### Day 1: Set up the project (12 December 2026, in progress)
 
@@ -54,7 +98,7 @@ What is built, how it was tested, and what is still open. Newest day first.
 **Good to know**
 
 - The repository is public. The v1.0 blueprint ("B" in the plan) is confidential and must never be committed. Ask the project owner for it.
-- `apps/web` and `services/backend` each hold only a `.gitignore`. Do not add a `.gitkeep` or a README to `apps/web`: `create-next-app` refuses a folder that contains one.
+- `apps/web` holds only a `.gitignore`. Do not add a `.gitkeep` or a README to `apps/web`: `create-next-app` refuses a folder that contains one.
 - New terminals still start Node.js 23.3.0, because `fnm` is not in the PowerShell profile.
 
 **Still open**

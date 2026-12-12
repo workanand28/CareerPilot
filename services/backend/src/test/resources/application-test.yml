@@ -1,0 +1,2 @@
+# ".invalid" never exists, so no test can reach a real sign-in service.
+CLERK_ISSUER: https://clerk.invalid

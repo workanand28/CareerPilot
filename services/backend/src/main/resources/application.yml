@@ -1,0 +1,26 @@
+# Settings for every environment. Secrets and addresses come from environment variables.
+spring:
+  application:
+    name: careerpilot-backend
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # No default on purpose: without it, the application does not start.
+          issuer-uri: ${CLERK_ISSUER}
+
+server:
+  port: ${PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  pattern:
+    correlation: "[%X{traceId:-}] "

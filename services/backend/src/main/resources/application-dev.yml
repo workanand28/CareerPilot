@@ -1,0 +1,15 @@
+# Your own computer. "mvn spring-boot:run" turns this profile on.
+spring:
+  config:
+    # Optional file for your own values. Git ignores it. See .env.example.
+    import: "optional:file:.env[.properties]"
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Lets the application start before you have a Clerk account. No token is accepted then.
+          issuer-uri: ${CLERK_ISSUER:https://clerk-is-not-set-up.invalid}
+
+logging:
+  level:
+    com.careerpilot: debug

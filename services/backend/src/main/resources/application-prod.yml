@@ -1,0 +1,6 @@
+# The live service. Turn it on with SPRING_PROFILES_ACTIVE=prod.
+logging:
+  structured:
+    format:
+      # One JSON object per line, with the trace id, so logs can be searched.
+      console: ecs

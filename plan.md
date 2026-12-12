@@ -70,20 +70,20 @@ Read first: A 2 and A 3, B 4 and B 11.
 
 ### Day 2: Start the backend
 
-- [ ] **Generate the Spring Boot project** at start.spring.io
-  - [ ] Choose Maven, Java 21 and the group `com.careerpilot`
-  - [ ] Add Web, Validation, Actuator, Security and OAuth2 Resource Server. Database parts come on Day 3
-  - [ ] Put it in `services/backend`
-- [ ] **Configure it**
-  - [ ] Create `application.yml`, `application-dev.yml` and `application-prod.yml`
-  - [ ] Read every secret from an environment variable
-  - [ ] Leave only `/actuator/health` open; everything else needs sign-in
-- [ ] **Set the error format**
-  - [ ] Return `timestamp`, `status`, `code`, `message`, `traceId` and `fieldErrors` (B 8.10)
-  - [ ] Never return a stack trace
-- [ ] **Write the first tests**
-  - [ ] The health address answers 200
-  - [ ] Any other address without a token answers 401
+- [x] **Generate the Spring Boot project** at start.spring.io
+  - [x] Choose Maven, Java 21 and the group `com.careerpilot`
+  - [x] Add Web, Validation, Actuator, Security and OAuth2 Resource Server. Database parts come on Day 3
+  - [x] Put it in `services/backend`
+- [x] **Configure it**
+  - [x] Create `application.yml`, `application-dev.yml` and `application-prod.yml`
+  - [x] Read every secret from an environment variable
+  - [x] Leave only `/actuator/health` open; everything else needs sign-in
+- [x] **Set the error format**
+  - [x] Return `timestamp`, `status`, `code`, `message`, `traceId` and `fieldErrors` (B 8.10)
+  - [x] Never return a stack trace
+- [x] **Write the first tests**
+  - [x] The health address answers 200
+  - [x] Any other address without a token answers 401
 
 **Done when:** `/actuator/health` says `UP` and both tests pass.
 

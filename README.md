@@ -2,14 +2,14 @@
 
 CareerPilot AI helps people find jobs that fit their confirmed profile, prepare a truthful tailored resume for each one, and track their applications.
 
-**Status:** setup. The design and the database schema are ready. The backend and the website are not built yet.
+**Status:** early. The database schema is ready, and the backend starts but has no features yet. The website is not built yet.
 
 ## Folders
 
 | Folder | What it holds |
 |---|---|
 | `apps/web` | The website (Next.js, TypeScript). Empty until Day 4 of the plan |
-| `services/backend` | The API and background workers (Spring Boot, Java 21). Empty until Day 2 |
+| `services/backend` | The API and background workers (Spring Boot 4.2, Java 21) |
 | `docs/spec` | The design documents |
 | `docs/spec/sql` | The database schema and its tests |
 
@@ -24,7 +24,22 @@ Docker and a local PostgreSQL are not needed.
 
 ## How to run it
 
-Only the database schema tests can run today. They start a temporary PostgreSQL 17 by themselves:
+### Backend
+
+```shell
+cd services/backend
+mvn spring-boot:run
+```
+
+Open http://localhost:8080/actuator/health. It must say `"status":"UP"`. Every other address answers 401 until you send a Clerk token. Press `Ctrl+C` to stop.
+
+You do not need any settings to start it. To use your own Clerk account, copy `.env.example` to `.env` and fill it in.
+
+Run the tests with `mvn verify`.
+
+### Database schema tests
+
+They start a temporary PostgreSQL 17 by themselves:
 
 ```shell
 cd docs/spec/sql/schema-check
