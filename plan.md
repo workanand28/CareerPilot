@@ -7,7 +7,7 @@
 - Work from top to bottom. Tick a box (`[x]`) when the task is finished and tested.
 - One day means about six focused hours. If you work part-time, treat each day as a step, not a date.
 - Do not start a new week until the check on its last day passes.
-- The design is in the [amendment](docs/spec/CareerPilot_v1.1_Amendment.md) ("A" below) and the [v1.0 blueprint](docs/spec/CareerPilot_v1.0_Blueprint.pdf) ("B" below). Where they differ, the amendment wins. For tables and columns, the [schema](docs/spec/sql/v1.1_reference_schema.sql) wins.
+- The design is in the [amendment](docs/spec/CareerPilot_v1.1_Amendment.md) ("A" below) and the v1.0 blueprint ("B" below), which is confidential and not in Git. Where they differ, the amendment wins. For tables and columns, the [schema](docs/spec/sql/v1.1_reference_schema.sql) wins.
 
 ## Progress
 
@@ -63,10 +63,10 @@ Read first: A 2 and A 3, B 4 and B 11.
   - [x] Write a short `README.md` that says how to run the project
 - [ ] **Upload it**
   - [x] Make the first commit
-  - [ ] Create a **private** GitHub repository, because the blueprint PDF is confidential
+  - [ ] Create the GitHub repository. It is public, so the confidential blueprint PDF stays out of Git
   - [ ] Push
 
-**Done when:** the code is on GitHub, the repository is private, and it holds no password or key.
+**Done when:** the code is on GitHub, and the repository holds no password, key or confidential file.
 
 ### Day 2: Start the backend
 

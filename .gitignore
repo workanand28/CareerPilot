@@ -6,6 +6,9 @@
 *.p12
 *.jks
 
+# Confidential. Keep it on your own computer, because this repository is public.
+docs/spec/CareerPilot_v1.0_Blueprint.pdf
+
 # Java and Maven
 target/
 *.class

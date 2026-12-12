@@ -20,7 +20,7 @@ What is built, how it was tested, and what is still open. Newest day first.
 | CI | Not started (Day 6) | |
 | GitHub | **Not pushed.** The code exists on one computer only | `origin` is set to `github.com/workanand28/careerpilot` |
 
-**Blocked:** the push. GitHub answers "Repository not found" for `origin`, so the private repository has to be created first. Day 2 starts after Day 1 is finished.
+**Blocked:** the push. GitHub answers "Repository not found" for `origin`, so the repository has to be created first. Day 2 starts after Day 1 is finished.
 
 ---
 
@@ -40,7 +40,7 @@ What is built, how it was tested, and what is still open. Newest day first.
   - [x] Added a `.gitignore` for `.env*`, key files and build output. `.env.example` is allowed
   - [x] Created `apps/web` and `services/backend`
   - [x] Wrote the README
-  - [x] Made the first commit, `3a4eba8`
+  - [x] Made the first commit, `d833a5d`
 
 **Tested**
 
@@ -58,8 +58,8 @@ What is built, how it was tested, and what is still open. Newest day first.
   - [ ] Supabase and Clerk
   - [ ] Two-step login on GitHub, Supabase and Clerk
 - [ ] **Upload**
-  - [ ] Create the private GitHub repository `careerpilot`, without any files
-  - [ ] Push `main`, then check that the repository is not public
+  - [ ] Create the GitHub repository, without any files
+  - [ ] Push `main`
 - [ ] **Node.js 26 in new terminals** (before Day 4)
 
 ### Before Day 1: Design, schema and plan (12 December 2026)
@@ -94,7 +94,7 @@ What is built, how it was tested, and what is still open. Newest day first.
 
 ### Earlier: First design (date not recorded)
 
-- [x] v1.0 [blueprint](docs/spec/CareerPilot_v1.0_Blueprint.pdf)
+- [x] v1.0 blueprint (confidential, not in this repository)
 - [x] Schema revision 1 and its first tests
 
 ---

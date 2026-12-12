@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Amends | [v1.0 blueprint](CareerPilot_v1.0_Blueprint.pdf), 12 December 2026 |
+| Amends | v1.0 blueprint, 12 December 2026 (confidential, not in this repository) |
 | Companion | [v1.1 reference schema, revision 3](sql/v1.1_reference_schema.sql) |
 | Date | 12 December 2026 |
 | Status | Draft. Section 14 lists the decisions the product owner still has to make |

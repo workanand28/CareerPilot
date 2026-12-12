@@ -38,10 +38,10 @@ The last line must be `passed=171 failed=0`. The first run takes longer, because
 - [plan.md](plan.md): what to build each day
 - [task.md](task.md): what is finished
 - [v1.1 amendment](docs/spec/CareerPilot_v1.1_Amendment.md): the current design. It wins over the blueprint
-- [v1.0 blueprint](docs/spec/CareerPilot_v1.0_Blueprint.pdf): the original design
+- v1.0 blueprint: the original design. It is confidential, so it is not in this repository
 - [Database schema](docs/spec/sql/v1.1_reference_schema.sql): it wins for tables and columns
 
 ## Rules
 
-- This repository is private, because the blueprint is confidential.
-- Never commit a password, a key or a real resume. Keep secrets in `.env` files, which Git ignores.
+- This repository is public. Everything you push can be read by anyone.
+- Never commit a password, a key, a real resume or the v1.0 blueprint. Keep secrets in `.env` files, which Git ignores.
