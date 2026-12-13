@@ -8,19 +8,19 @@ What is built, how it was tested, and what is still open. Newest day first.
 
 ## Status on 12 December 2026
 
-**Now:** Day 3 of 70 is built and tested on this computer. Days 1 and 3 still wait for the Supabase account, and Day 1 also for Clerk.
+**Now:** Day 3 of 70 works on Supabase. Three small steps are open, see the Day 3 entry. Day 1 still waits for the Clerk account.
 
 | Part | State | Where |
 |---|---|---|
 | Design | Ready. A 14 lists the open decisions | `docs/spec` |
-| Database schema | Revision 3, 48 tables in six Flyway migrations. Tested on embedded PostgreSQL 17.12, not yet on Supabase | `docs/spec/sql`, `services/backend/src/main/resources/db/migration` |
+| Database schema | Revision 3, 48 tables in six Flyway migrations. They run on Supabase (PostgreSQL 17.12) | `docs/spec/sql`, `services/backend/src/main/resources/db/migration` |
 | Schema tests | 171 passed, 0 failed | `docs/spec/sql/schema-check` |
 | Backend | Creates the tables, checks for a token and answers errors in one format. No features yet. 44 tests passed | `services/backend` |
 | Website | Not started (Day 4) | `apps/web` |
 | CI | Not started (Day 6) | |
 | GitHub | Pushed. The repository is public | [workanand28/CareerPilot](https://github.com/workanand28/CareerPilot) |
 
-**Next:** create the Supabase project and run the setup command (see the [README](README.md)). Then Day 4, the website.
+**Next:** Day 4, the website. It needs a Clerk account.
 
 ---
 
@@ -42,6 +42,9 @@ What is built, how it was tested, and what is still open. Newest day first.
 - [x] **Setup command** for a new database: `mvn -q test-compile exec:exec@database-setup`
   - [x] Runs PART 0, gives `cp_app` and `cp_system` strong passwords and saves them in `.env`
 - [x] **Backend without an account:** `mvn spring-boot:test-run@local` starts it with a temporary PostgreSQL 17
+- [x] **Supabase**
+  - [x] Ran the setup command on the real project. `cp_app` and `cp_system` can sign in
+  - [x] Started the backend with `mvn spring-boot:run`. It created the 48 tables
 
 **Tested**
 
@@ -51,6 +54,12 @@ What is built, how it was tested, and what is still open. Newest day first.
 - "Wrong user" test through the application's own connection: one user cannot read or change the profile of another, and no user means no rows.
 - Broke the code on purpose in 7 ways, such as one table without forced row security. The tests caught all 7.
 - Ran the setup command and `mvn spring-boot:run` against a separate temporary database. A broken migration left no tables behind.
+- On Supabase:
+  - Compared the database with the schema document: nothing is missing, and `cp` holds nothing extra.
+  - Ran the "wrong user" test as `cp_app`, inside a transaction that was undone. It passed and left no data behind.
+  - Supabase's own web roles (`anon`, `authenticated`, `service_role`) have no rights on `cp`.
+  - Started the backend a second time: health is `UP`, and no migration ran again.
+- The 171 schema tests run only on a temporary database, because they save test data and need a superuser.
 
 **Good to know**
 
@@ -59,16 +68,20 @@ What is built, how it was tested, and what is still open. Newest day first.
 - If the start fails with `'url' must start with "jdbc"`, the file `.env` is missing or has no `DB_URL`.
 - For a test of the whole backend, use `@BackendTest`. It starts the server and the temporary database.
 - Health answers `DOWN` (503) when the database is lost.
+- The Supabase project is in Tokyo. From India, one call takes about 200 ms, and Mumbai about 65 ms. The first start takes about 80 seconds, later ones about 17.
+- To move to another region, create a new project there, change the three Supabase lines in `.env`, and run the setup command and the backend again. Data is not copied, so do it before the first real user.
 
 **Still open**
 
-- [ ] **Supabase:** create the project, check the exposed schemas and run the setup command
+- [ ] Check in the Supabase dashboard that `cp` is not an exposed schema
+- [ ] Copy the passwords of `cp_app` and `cp_system` from `.env` to the password manager
+- [ ] Decide if the database moves from Tokyo to Mumbai
 - [ ] Use `sslmode=verify-full` with the Supabase certificate on the live service (Day 64). `require` encrypts the connection but does not check who answers
 - [ ] Turn Flyway off in the live service with `SPRING_FLYWAY_ENABLED=false`, so that only the pipeline knows the `postgres` password (Day 64)
 
 **Rules check**
 
-- [ ] Finished and tested before the next task: the Supabase part waits for the account
+- [ ] Finished and tested before the next task: three small steps above are open
 - [x] No password, key or real resume in Git
 - [x] Every new table, page and endpoint has a "wrong user" test
 - [x] Code and amendment agree
@@ -149,7 +162,7 @@ What is built, how it was tested, and what is still open. Newest day first.
 
 **Still open**
 
-- [ ] **Accounts:** create Supabase and Clerk, and finish the account setup in the plan
+- [ ] **Accounts:** create Clerk, and finish the account setup in the plan
 - [ ] **Node.js 26 in new terminals** (before Day 4)
 
 ### Before Day 1: Design, schema and plan (12 December 2026)
@@ -181,7 +194,7 @@ What is built, how it was tested, and what is still open. Newest day first.
 **Still open**
 
 - [x] Run the six migrations with Flyway (done on Day 3)
-- [ ] Run them on Supabase (Day 3)
+- [x] Run them on Supabase (done on Day 3)
 
 ### Earlier: First design (date not recorded)
 

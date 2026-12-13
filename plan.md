@@ -90,11 +90,13 @@ Read first: A 2 and A 3, B 4 and B 11.
 ### Day 3: Create the database
 
 - [ ] **Create the Supabase project**
-  - [ ] Use PostgreSQL 17 and a region close to your users
+  - [x] Use PostgreSQL 17
+  - [ ] Use a region close to your users. The project is in Tokyo; decide before the first real user if it moves to Mumbai
   - [ ] Check that `cp` is not in the list of exposed API schemas
 - [ ] **Create the roles**
-  - [ ] Run PART 0 of the schema once, as `postgres`. The setup command in the README does this
-  - [ ] Set strong passwords for `cp_app` and `cp_system`, and store them outside Git. The same command makes them and saves them in `.env`; copy them to your password manager
+  - [x] Run PART 0 of the schema once, as `postgres`. The setup command in the README does this
+  - [x] Set strong passwords for `cp_app` and `cp_system`, and store them outside Git. The same command makes them and saves them in `.env`
+  - [ ] Copy them to your password manager
 - [x] **Split PART 1 into six Flyway migrations**, keeping the statements in the same order
   - [x] `V1` sections 1–3, `V2` sections 4–5, `V3` sections 6–7
   - [x] `V4` sections 8–9, `V5` section 10, `V6` sections 11–16
