@@ -20,8 +20,9 @@
 --          (on Supabase: the `postgres` role over a direct connection).
 --          Login passwords for cp_app / cp_system are set afterwards from the
 --          secret manager: ALTER ROLE cp_app PASSWORD '...';
---   PART 1 runs as cp_owner. Flyway connects as `postgres` with
---          initSql `SET ROLE cp_owner` so every object is owned by cp_owner.
+--   PART 1 runs as cp_owner. Flyway connects as `postgres` and runs
+--          `SET ROLE cp_owner` before each migration (beforeEachMigrate.sql),
+--          so every object is owned by cp_owner.
 --
 -- Roles
 --   cp_owner  NOLOGIN. Owns every object. Never used by a running service.

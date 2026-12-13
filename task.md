@@ -8,25 +8,71 @@ What is built, how it was tested, and what is still open. Newest day first.
 
 ## Status on 12 December 2026
 
-**Now:** Day 2 of 70 is finished. Day 1 still waits for the Supabase and Clerk accounts.
+**Now:** Day 3 of 70 is built and tested on this computer. Days 1 and 3 still wait for the Supabase account, and Day 1 also for Clerk.
 
 | Part | State | Where |
 |---|---|---|
 | Design | Ready. A 14 lists the open decisions | `docs/spec` |
-| Database schema | Revision 3, 48 tables. Tested on embedded PostgreSQL 17.12, not yet with Flyway or on Supabase | `docs/spec/sql` |
+| Database schema | Revision 3, 48 tables in six Flyway migrations. Tested on embedded PostgreSQL 17.12, not yet on Supabase | `docs/spec/sql`, `services/backend/src/main/resources/db/migration` |
 | Schema tests | 171 passed, 0 failed | `docs/spec/sql/schema-check` |
-| Backend | Starts, checks for a token and answers errors in one format. No features yet. 25 tests passed | `services/backend` |
+| Backend | Creates the tables, checks for a token and answers errors in one format. No features yet. 44 tests passed | `services/backend` |
 | Website | Not started (Day 4) | `apps/web` |
 | CI | Not started (Day 6) | |
 | GitHub | Pushed. The repository is public | [workanand28/CareerPilot](https://github.com/workanand28/CareerPilot) |
 
-**Next:** Day 3, the database. It needs the Supabase account.
+**Next:** create the Supabase project and run the setup command (see the [README](README.md)). Then Day 4, the website.
 
 ---
 
 ## Log
 
 <!-- Paste new entries directly below this line. -->
+
+### Day 3: Create the database (12 December 2026, in progress)
+
+**Done**
+
+- [x] **Six Flyway migrations** in `src/main/resources/db/migration`
+  - [x] Cut from PART 1 of the schema by a script, so the statements and their order are the same
+  - [x] `beforeEachMigrate.sql` switches to `cp_owner`, so `cp_owner` owns all 48 tables
+  - [x] All waiting migrations succeed together or not at all
+- [x] **Connection** in `application.yml`
+  - [x] Added Spring Data JPA, Flyway and the PostgreSQL driver
+  - [x] The application signs in as `cp_app`. `database/DatabaseRoleCheck` stops it at startup if the role is any other
+- [x] **Setup command** for a new database: `mvn -q test-compile exec:exec@database-setup`
+  - [x] Runs PART 0, gives `cp_app` and `cp_system` strong passwords and saves them in `.env`
+- [x] **Backend without an account:** `mvn spring-boot:test-run@local` starts it with a temporary PostgreSQL 17
+
+**Tested**
+
+- `mvn verify`: 44 passed, 0 failed. New tests use a real PostgreSQL 17 and a migration user that is not a superuser, as on Supabase.
+- Schema tests: `passed=171 failed=0` on the schema document, and again on the six migration files.
+- A test compares the database from the migrations with the one from the schema document: columns, rules, functions, rights and first data. They are the same.
+- "Wrong user" test through the application's own connection: one user cannot read or change the profile of another, and no user means no rows.
+- Broke the code on purpose in 7 ways, such as one table without forced row security. The tests caught all 7.
+- Ran the setup command and `mvn spring-boot:run` against a separate temporary database. A broken migration left no tables behind.
+
+**Good to know**
+
+- Do not replace `beforeEachMigrate.sql` with Flyway's `afterConnect` or `initSql`. Flyway resets the role after `afterConnect`, so the wrong role would own the tables, and `initSql` will be removed.
+- Use port 5432 (session pooler). Port 6543 does not keep `SET ROLE`, so migrations are not safe there.
+- If the start fails with `'url' must start with "jdbc"`, the file `.env` is missing or has no `DB_URL`.
+- For a test of the whole backend, use `@BackendTest`. It starts the server and the temporary database.
+- Health answers `DOWN` (503) when the database is lost.
+
+**Still open**
+
+- [ ] **Supabase:** create the project, check the exposed schemas and run the setup command
+- [ ] Use `sslmode=verify-full` with the Supabase certificate on the live service (Day 64). `require` encrypts the connection but does not check who answers
+- [ ] Turn Flyway off in the live service with `SPRING_FLYWAY_ENABLED=false`, so that only the pipeline knows the `postgres` password (Day 64)
+
+**Rules check**
+
+- [ ] Finished and tested before the next task: the Supabase part waits for the account
+- [x] No password, key or real resume in Git
+- [x] Every new table, page and endpoint has a "wrong user" test
+- [x] Code and amendment agree
+- [x] Work committed
 
 ### Day 2: Start the backend (12 December 2026)
 
@@ -134,7 +180,8 @@ What is built, how it was tested, and what is still open. Newest day first.
 
 **Still open**
 
-- [ ] Run the six migrations with Flyway and on Supabase (Day 3)
+- [x] Run the six migrations with Flyway (done on Day 3)
+- [ ] Run them on Supabase (Day 3)
 
 ### Earlier: First design (date not recorded)
 

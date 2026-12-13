@@ -1,0 +1,2 @@
+# Function bodies are stored in the database as written, so every computer must use the same line endings.
+*.sql text eol=lf

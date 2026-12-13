@@ -93,18 +93,18 @@ Read first: A 2 and A 3, B 4 and B 11.
   - [ ] Use PostgreSQL 17 and a region close to your users
   - [ ] Check that `cp` is not in the list of exposed API schemas
 - [ ] **Create the roles**
-  - [ ] Run PART 0 of the schema once, as `postgres`
-  - [ ] Set strong passwords for `cp_app` and `cp_system`, and store them outside Git
-- [ ] **Split PART 1 into six Flyway migrations**, keeping the statements in the same order
-  - [ ] `V1` sections 1–3, `V2` sections 4–5, `V3` sections 6–7
-  - [ ] `V4` sections 8–9, `V5` section 10, `V6` sections 11–16
-  - [ ] Leave out the last line, `RESET ROLE`
-- [ ] **Connect the backend**
-  - [ ] Add Spring Data JPA, Flyway and the PostgreSQL driver
-  - [ ] Flyway connects as `postgres` and first runs `SET ROLE cp_owner`
-  - [ ] The application itself connects as `cp_app`, never as `postgres`
-- [ ] **Run the schema tests**
-  - [ ] In `docs/spec/sql/schema-check`, run `mvn -q exec:exec`
+  - [ ] Run PART 0 of the schema once, as `postgres`. The setup command in the README does this
+  - [ ] Set strong passwords for `cp_app` and `cp_system`, and store them outside Git. The same command makes them and saves them in `.env`; copy them to your password manager
+- [x] **Split PART 1 into six Flyway migrations**, keeping the statements in the same order
+  - [x] `V1` sections 1–3, `V2` sections 4–5, `V3` sections 6–7
+  - [x] `V4` sections 8–9, `V5` section 10, `V6` sections 11–16
+  - [x] Leave out the last line, `RESET ROLE`
+- [x] **Connect the backend**
+  - [x] Add Spring Data JPA, Flyway and the PostgreSQL driver
+  - [x] Flyway connects as `postgres` and first runs `SET ROLE cp_owner`
+  - [x] The application itself connects as `cp_app`, never as `postgres`
+- [x] **Run the schema tests**
+  - [x] In `docs/spec/sql/schema-check`, run `mvn -q exec:exec`
 
 **Done when:** the backend starts, the 48 tables exist, and the tests end with `passed=171 failed=0`.
 

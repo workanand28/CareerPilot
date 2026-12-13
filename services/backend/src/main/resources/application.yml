@@ -2,6 +2,33 @@
 spring:
   application:
     name: careerpilot-backend
+  datasource:
+    # The running application signs in as cp_app. DatabaseRoleCheck stops it if this is any other role.
+    url: ${DB_URL}
+    username: ${DB_APP_USER}
+    password: ${DB_APP_PASSWORD}
+    hikari:
+      # Supabase allows few connections on small plans.
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+      # Milliseconds. Without it, every request waits 30 seconds while the database is down.
+      connection-timeout: 5000
+  flyway:
+    # Flyway signs in as "postgres". db/migration/beforeEachMigrate.sql then switches to cp_owner.
+    user: ${DB_MIGRATION_USER}
+    password: ${DB_MIGRATION_PASSWORD}
+    default-schema: cp
+    # PART 0 of the schema creates "cp". See DatabaseSetup.
+    create-schemas: false
+    # All waiting migrations succeed together or not at all, because row security arrives only in V6.
+    group: true
+    placeholder-replacement: false
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Only compares the classes with the tables. Flyway is the only one that changes tables.
+      ddl-auto: validate
+    properties:
+      hibernate.default_schema: cp
   security:
     oauth2:
       resourceserver:
