@@ -16,7 +16,8 @@ What is built, how it was tested, and what is still open. Newest day first.
 | Database schema | Revision 3, 48 tables in six Flyway migrations. They run on Supabase (PostgreSQL 17.12) | `docs/spec/sql`, `services/backend/src/main/resources/db/migration` |
 | Schema tests | 171 passed, 0 failed | `docs/spec/sql/schema-check` |
 | Backend | Creates the tables, checks for a token and answers errors in one format. No features yet. 44 tests passed | `services/backend` |
-| Website | Landing page, sign-up, sign-in and an empty dashboard. Not connected to the backend yet. 3 browser tests passed | `apps/web` |
+| Website | Landing page, sign-up, sign-in, sign-out and an empty dashboard. Not connected to the backend yet. 3 browser tests passed | `apps/web` |
+| Sign-in (Clerk) | Development application with email verification. The live one comes on Day 64 | Clerk dashboard, `apps/web/.env.local` |
 | CI | Not started (Day 6) | |
 | GitHub | Pushed. The repository is public | [workanand28/CareerPilot](https://github.com/workanand28/CareerPilot) |
 
@@ -45,11 +46,14 @@ What is built, how it was tested, and what is still open. Newest day first.
 - [x] **Protection**, in two places
   - [x] `proxy.ts` sends signed-out visitors to the sign-in page. Only `/`, `/sign-in` and `/sign-up` are open
   - [x] Every dashboard page also calls `auth.protect()`. A lint rule from Clerk fails when a page forgets it
+- [x] **Browser tests** for signed-out visitors in `tests/signed-out.spec.ts`, with Playwright
+- [x] **Documents:** the README explains how to run the website and how to add a dashboard page
 
 **Tested**
 
 - `npm test`: 3 passed, 0 failed. A signed-out visitor cannot open the dashboard and gets none of its content.
 - `npm run lint`, `npx tsc --noEmit` and `npm run build`: no errors. `npm audit`: 0 vulnerabilities.
+- Started the built website with `npm start`: `/overview` sent a signed-out visitor to the sign-in page there too.
 - With one made-up user in a real browser: signed up, entered the email code, saw the dashboard, signed out and signed in again. The dashboard stayed closed before the code was entered.
 - After sign-out, the "Back" button and a second open tab did not show the dashboard.
 - Removed the redirect from `proxy.ts` for a moment: the page's own check still refused a signed-out visitor.
@@ -62,10 +66,16 @@ What is built, how it was tested, and what is still open. Newest day first.
 - A layout does not run again for each page. Never rely on a layout alone to protect a page.
 - shadcn/ui uses Base UI here: write `render={<Link … />}`, not `asChild`.
 - Clerk's bot protection stops automated sign-ups. A test that signs up needs the package `@clerk/testing`.
+- A password needs at least 15 characters. This is a setting in the Clerk dashboard.
 - Clerk also offers sign-in with Google, LinkedIn and X. It uses Clerk's shared test accounts for this. The live website needs its own (Day 64).
+- The browser tests use Microsoft Edge and the keys in `.env.local`. For the automatic checks on GitHub, add the keys as GitHub secrets and check the browser (Day 6).
+- Next.js writes `apps/web/AGENTS.md` when the website starts. It holds notes for AI coding tools. If you delete it, it comes back.
+- The website starts, and lint passes, on Node.js 23.3 too. The project still uses version 26.
 
 **Still open**
 
+- [ ] Sign up once with a real email address. Only the made-up user was tested
+- [ ] Try sign-in with Google, LinkedIn and X, or turn off the ones you do not want
 - [ ] Delete the made-up user `careerpilot-day4+clerk_test@example.com` in the Clerk dashboard when you no longer need it
 - [ ] A browser test for signed-in users (Day 5, when the dashboard shows real data)
 
@@ -277,7 +287,7 @@ Every transaction on tenant data first sets `app.workspace_id` and `app.user_id`
 ## How to add a day
 
 1. Copy the entry below to the top of the log and fill it in. List only finished, tested work under "Done".
-2. Update the status table, and tick the same tasks in [plan.md](plan.md).
+2. Update the status table here and "What works today" in the [README](README.md), and tick the same tasks in [plan.md](plan.md).
 3. Go through the rules check, then commit.
 
 ```markdown

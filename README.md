@@ -2,7 +2,20 @@
 
 CareerPilot AI helps people find jobs that fit their confirmed profile, prepare a truthful tailored resume for each one, and track their applications.
 
-**Status:** early. You can sign up, sign in and see an empty dashboard. The backend starts and creates its database tables. The two are not connected yet, and there are no features.
+It is in early development. The website and the backend both run, but they are not connected yet.
+
+## What works today
+
+Day 4 of 70 is done (13 December 2026).
+
+| Part | Works now | Next |
+|---|---|---|
+| Website | Landing page, sign-up with email verification, sign-in, sign-out and an empty dashboard that needs sign-in | Show your email and plan on the dashboard (Day 5) |
+| Backend | Starts, creates the database tables, answers the health check and refuses every other request without a valid sign-in | Accept sign-ins from the website and create a workspace for each new user (Day 5) |
+| Database | 48 tables on Supabase. Rules in the database keep each user's data apart | |
+| Automatic checks on GitHub | Not started | Day 6 |
+
+[task.md](task.md) has the details of each day, and [plan.md](plan.md) has all 70 days.
 
 ## Folders
 
@@ -19,10 +32,15 @@ CareerPilot AI helps people find jobs that fit their confirmed profile, prepare 
 - Maven 3.9 or newer
 - Node.js 26 LTS. The exact version is in `.node-version`
 - Git
+- A free [Clerk](https://clerk.com) account for the website. It handles sign-up and sign-in
+- A free [Supabase](https://supabase.com) account, only if you want to keep the data of the backend
+- Microsoft Edge, only for the browser tests. Windows already has it
 
 Docker and a local PostgreSQL are not needed.
 
 ## How to run it
+
+The website and the backend run separately. Start each one in its own terminal.
 
 ### Website
 
@@ -64,7 +82,7 @@ You do this once for each new database.
 
 1. In Supabase, create a project in the region closest to your users. Generate the database password there and save it in a password manager.
 2. Check the [Data API settings](https://supabase.com/dashboard/project/_/integrations/data_api/settings): `cp` must not be in the list of exposed schemas.
-3. In `services/backend`, copy `.env.example` to `.env`.
+3. In `services/backend`, copy `.env.example` to `.env`. Set `CLERK_ISSUER` to the Frontend API URL from the Clerk dashboard. With the example value the backend starts, but it cannot check a sign-in.
 4. In Supabase, click **Connect** and choose **Session pooler**. Copy the host, the user and your password to the three database lines in `.env`.
 5. Run the setup. It creates the roles `cp_owner`, `cp_app` and `cp_system`, gives the last two strong passwords, and saves those in `.env`:
 
