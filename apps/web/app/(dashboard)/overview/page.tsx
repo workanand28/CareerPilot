@@ -1,8 +1,11 @@
+import { auth } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Overview" };
 
-export default function OverviewPage() {
+export default async function OverviewPage() {
+  await auth.protect();
+
   return (
     <>
       <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>

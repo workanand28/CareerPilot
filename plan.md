@@ -54,7 +54,7 @@ Read first: A 2 and A 3, B 4 and B 11.
   - [x] Install the current LTS version of Node.js (26.15.0, with `fnm`)
   - [x] Check that `java --version`, `mvn --version`, `node --version` and `git --version` all work
 - [ ] **Create accounts**
-  - [ ] GitHub, Supabase and Clerk, on their free plans
+  - [x] GitHub, Supabase and Clerk, on their free plans
   - [ ] Turn on two-step login for each one
 - [x] **Create the repository**
   - [x] Run `git init -b main` in this folder
@@ -112,16 +112,16 @@ Read first: A 2 and A 3, B 4 and B 11.
 
 ### Day 4: Start the website
 
-- [ ] **Create the Next.js app** in `apps/web`
-  - [ ] Use TypeScript and Tailwind CSS
-  - [ ] Add shadcn/ui
-- [ ] **Add Clerk**
-  - [ ] Put the keys in `.env.local`
-  - [ ] Build the sign-up and sign-in pages
-  - [ ] Turn on email verification
-- [ ] **Build the first pages**
-  - [ ] A simple landing page
-  - [ ] A dashboard with a side menu, visible only after sign-in
+- [x] **Create the Next.js app** in `apps/web`
+  - [x] Use TypeScript and Tailwind CSS
+  - [x] Add shadcn/ui
+- [x] **Add Clerk**
+  - [x] Put the keys in `.env.local`
+  - [x] Build the sign-up and sign-in pages
+  - [x] Turn on email verification
+- [x] **Build the first pages**
+  - [x] A simple landing page
+  - [x] A dashboard with a side menu, visible only after sign-in
 
 **Done when:** you can sign up, sign in, see the empty dashboard and sign out.
 

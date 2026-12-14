@@ -2,13 +2,13 @@
 
 CareerPilot AI helps people find jobs that fit their confirmed profile, prepare a truthful tailored resume for each one, and track their applications.
 
-**Status:** early. The backend starts and creates its database tables, but it has no features yet. The website is not built yet.
+**Status:** early. You can sign up, sign in and see an empty dashboard. The backend starts and creates its database tables. The two are not connected yet, and there are no features.
 
 ## Folders
 
 | Folder | What it holds |
 |---|---|
-| `apps/web` | The website (Next.js, TypeScript). Empty until Day 4 of the plan |
+| `apps/web` | The website (Next.js 16, TypeScript, Tailwind CSS, shadcn/ui) |
 | `services/backend` | The API and background workers (Spring Boot 4.2, Java 21) |
 | `docs/spec` | The design documents |
 | `docs/spec/sql` | The database schema and its tests |
@@ -23,6 +23,28 @@ CareerPilot AI helps people find jobs that fit their confirmed profile, prepare 
 Docker and a local PostgreSQL are not needed.
 
 ## How to run it
+
+### Website
+
+Run these commands in `apps/web`. Do the first two steps once.
+
+1. Install the packages with `npm ci`.
+2. Copy `.env.example` to `.env.local` and put in the two keys of your Clerk application. They are in the Clerk dashboard under **Configure > API keys**. Use the development keys.
+3. Start the website with `npm run dev` and open http://localhost:3000. Press `Ctrl+C` to stop.
+
+| What you want | Command |
+|---|---|
+| Check the code | `npm run lint` |
+| Build it as for the live website | `npm run build` |
+| Run the browser tests. They use Microsoft Edge and need `.env.local` | `npm test` |
+
+To try sign-up without a real email address, use one like `name+clerk_test@example.com`. No email is sent, and the code is always `424242`. This works only with development keys.
+
+### Add a dashboard page
+
+1. Create it in `app/(dashboard)`, and start the page with `await auth.protect()`. `npm run lint` fails without it.
+2. Add its address to the menu in `components/dashboard/app-sidebar.tsx`.
+3. Add its address to `tests/signed-out.spec.ts`.
 
 ### Backend
 

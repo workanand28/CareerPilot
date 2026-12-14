@@ -1,4 +1,6 @@
+import { Show, UserButton } from "@clerk/nextjs";
 import Link from "next/link";
+import { Suspense } from "react";
 import { Logo } from "@/components/logo";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -22,18 +24,33 @@ const steps = [
   },
 ];
 
+const mainLinkStyle = cn(buttonVariants({ size: "lg" }), "mt-8 h-11 px-5 text-base");
+
+const signUpLink = (
+  <Link href="/sign-up" className={mainLinkStyle}>
+    Create your account
+  </Link>
+);
+
 export default function LandingPage() {
   return (
     <div className="flex min-h-svh flex-col">
       <header className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-4 px-5">
         <Logo />
         <nav aria-label="Account" className="flex items-center gap-2">
-          <Link href="/sign-in" className={buttonVariants({ variant: "ghost", size: "lg" })}>
-            Sign in
-          </Link>
-          <Link href="/sign-up" className={buttonVariants({ size: "lg" })}>
-            Sign up
-          </Link>
+          <Suspense>
+            <Show when="signed-out">
+              <Link href="/sign-in" className={buttonVariants({ variant: "ghost", size: "lg" })}>
+                Sign in
+              </Link>
+              <Link href="/sign-up" className={buttonVariants({ size: "lg" })}>
+                Sign up
+              </Link>
+            </Show>
+            <Show when="signed-in">
+              <UserButton />
+            </Show>
+          </Suspense>
         </nav>
       </header>
 
@@ -46,9 +63,13 @@ export default function LandingPage() {
             CareerPilot AI matches jobs to your confirmed profile, helps you prepare a truthful resume for each one, and
             keeps track of every application.
           </p>
-          <Link href="/sign-up" className={cn(buttonVariants({ size: "lg" }), "mt-8 h-11 px-5 text-base")}>
-            Create your account
-          </Link>
+          <Suspense fallback={signUpLink}>
+            <Show when="signed-in" fallback={signUpLink}>
+              <Link href="/overview" className={mainLinkStyle}>
+                Open your dashboard
+              </Link>
+            </Show>
+          </Suspense>
           <p className="mt-4 text-sm text-pretty text-muted-foreground">
             We are still building CareerPilot AI. You can create an account now, and the steps below will open one by one.
           </p>

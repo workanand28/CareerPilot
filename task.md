@@ -6,9 +6,9 @@ What is built, how it was tested, and what is still open. Newest day first.
 - For the next tasks, see [plan.md](plan.md).
 - For the design, see the [amendment](docs/spec/CareerPilot_v1.1_Amendment.md) ("A" below). For tables and columns, the [schema](docs/spec/sql/v1.1_reference_schema.sql) wins.
 
-## Status on 12 December 2026
+## Status on 13 December 2026
 
-**Now:** Day 3 of 70 works on Supabase. Three small steps are open, see the Day 3 entry. Day 1 still waits for the Clerk account.
+**Now:** Day 4 of 70 is done. People can sign up, sign in, see an empty dashboard and sign out. Three small steps of Day 3 are open, and two-step login of Day 1.
 
 | Part | State | Where |
 |---|---|---|
@@ -16,17 +16,66 @@ What is built, how it was tested, and what is still open. Newest day first.
 | Database schema | Revision 3, 48 tables in six Flyway migrations. They run on Supabase (PostgreSQL 17.12) | `docs/spec/sql`, `services/backend/src/main/resources/db/migration` |
 | Schema tests | 171 passed, 0 failed | `docs/spec/sql/schema-check` |
 | Backend | Creates the tables, checks for a token and answers errors in one format. No features yet. 44 tests passed | `services/backend` |
-| Website | Not started (Day 4) | `apps/web` |
+| Website | Landing page, sign-up, sign-in and an empty dashboard. Not connected to the backend yet. 3 browser tests passed | `apps/web` |
 | CI | Not started (Day 6) | |
 | GitHub | Pushed. The repository is public | [workanand28/CareerPilot](https://github.com/workanand28/CareerPilot) |
 
-**Next:** Day 4, the website. It needs a Clerk account.
+**Next:** Day 5, connect the website to the backend.
 
 ---
 
 ## Log
 
 <!-- Paste new entries directly below this line. -->
+
+### Day 4: Start the website (13 December 2026)
+
+**Done**
+
+- [x] **Next.js app** in `apps/web`
+  - [x] Next.js 16.5, TypeScript, Tailwind CSS 4 and shadcn/ui
+  - [x] The main colour and the other theme colours are in `app/globals.css`
+- [x] **Clerk** (`@clerk/nextjs` 7)
+  - [x] The keys are in `.env.local`, which Git ignores. `.env.example` lists the names
+  - [x] Sign-up and sign-in pages in `app/(auth)`
+  - [x] Email verification was already on in Clerk: a new user must enter a code from an email
+- [x] **First pages**
+  - [x] Landing page in `app/page.tsx`. Signed-in users see "Open your dashboard" instead of "Sign up"
+  - [x] Dashboard in `app/(dashboard)` with a side menu and the account menu, which has "Sign out"
+- [x] **Protection**, in two places
+  - [x] `proxy.ts` sends signed-out visitors to the sign-in page. Only `/`, `/sign-in` and `/sign-up` are open
+  - [x] Every dashboard page also calls `auth.protect()`. A lint rule from Clerk fails when a page forgets it
+
+**Tested**
+
+- `npm test`: 3 passed, 0 failed. A signed-out visitor cannot open the dashboard and gets none of its content.
+- `npm run lint`, `npx tsc --noEmit` and `npm run build`: no errors. `npm audit`: 0 vulnerabilities.
+- With one made-up user in a real browser: signed up, entered the email code, saw the dashboard, signed out and signed in again. The dashboard stayed closed before the code was entered.
+- After sign-out, the "Back" button and a second open tab did not show the dashboard.
+- Removed the redirect from `proxy.ts` for a moment: the page's own check still refused a signed-out visitor.
+- Added a page without a check for a moment: `npm run lint` failed, as it should.
+- Searched the files that go to the browser for the secret key: not found.
+
+**Good to know**
+
+- `next.config.ts` turns on Cache Components. Code that reads the user must be inside `<Suspense>`, or the build fails. For dashboard pages, `app/(dashboard)/loading.tsx` does this already.
+- A layout does not run again for each page. Never rely on a layout alone to protect a page.
+- shadcn/ui uses Base UI here: write `render={<Link … />}`, not `asChild`.
+- Clerk's bot protection stops automated sign-ups. A test that signs up needs the package `@clerk/testing`.
+- Clerk also offers sign-in with Google, LinkedIn and X. It uses Clerk's shared test accounts for this. The live website needs its own (Day 64).
+
+**Still open**
+
+- [ ] Delete the made-up user `careerpilot-day4+clerk_test@example.com` in the Clerk dashboard when you no longer need it
+- [ ] A browser test for signed-in users (Day 5, when the dashboard shows real data)
+
+**Rules check**
+
+- [x] Finished and tested before the next task
+- [x] No password, key or real resume in Git
+- [x] Every new table, page and endpoint has a "wrong user" test: `tests/signed-out.spec.ts`. The dashboard holds no user data yet, so there is nothing another user could see
+- [x] Code and amendment agree
+- [x] Work committed
 
 ### Day 3: Create the database (12 December 2026, in progress)
 
@@ -157,13 +206,13 @@ What is built, how it was tested, and what is still open. Newest day first.
 **Good to know**
 
 - The repository is public. The v1.0 blueprint ("B" in the plan) is confidential and must never be committed. Ask the project owner for it.
-- `apps/web` holds only a `.gitignore`. Do not add a `.gitkeep` or a README to `apps/web`: `create-next-app` refuses a folder that contains one.
 - New terminals still start Node.js 23.3.0, because `fnm` is not in the PowerShell profile.
 
 **Still open**
 
-- [ ] **Accounts:** create Clerk, and finish the account setup in the plan
-- [ ] **Node.js 26 in new terminals** (before Day 4)
+- [x] **Accounts:** GitHub, Supabase and Clerk exist
+- [ ] **Two-step login** on all three
+- [ ] **Node.js 26 in new terminals**
 
 ### Before Day 1: Design, schema and plan (12 December 2026)
 

@@ -1,3 +1,4 @@
+import clerkNext from "@clerk/eslint-plugin/next";
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
@@ -5,6 +6,13 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    // Every page needs a sign-in check, except the public pages listed here.
+    plugins: { "@clerk/next": clerkNext },
+    rules: {
+      "@clerk/next/require-auth-protection": ["error", { protected: ["**"], public: ["app", "app/(auth)/**"] }],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
@@ -12,6 +20,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "playwright-report/**",
+    "test-results/**",
   ]),
 ]);
 

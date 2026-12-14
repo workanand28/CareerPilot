@@ -1,3 +1,5 @@
+import { ClerkProvider } from "@clerk/nextjs";
+import { shadcn } from "@clerk/ui/themes";
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import "./globals.css";
@@ -13,7 +15,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={geist.variable}>
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        {/* The layer lets the theme's Tailwind classes win over Clerk's own styles. */}
+        <ClerkProvider appearance={{ theme: shadcn, cssLayerName: "components" }}>{children}</ClerkProvider>
+      </body>
     </html>
   );
 }
