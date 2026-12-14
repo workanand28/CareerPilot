@@ -1,0 +1,17 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Overview" };
+
+export default function OverviewPage() {
+  return (
+    <>
+      <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>
+      <section className="mt-6 rounded-xl border border-dashed p-8">
+        <h2 className="font-medium">Nothing here yet</h2>
+        <p className="mt-1 max-w-prose text-muted-foreground">
+          Your matches, applications and tasks will appear here. The first step, uploading your resume, is not ready yet.
+        </p>
+      </section>
+    </>
+  );
+}
