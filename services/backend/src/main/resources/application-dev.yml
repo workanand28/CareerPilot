@@ -10,6 +10,10 @@ spring:
           # Lets the application start before you have a Clerk account. No token is accepted then.
           issuer-uri: ${CLERK_ISSUER:https://clerk-is-not-set-up.invalid}
 
+careerpilot:
+  website:
+    origins: ${WEBSITE_ORIGINS:http://localhost:3000}
+
 logging:
   level:
     com.careerpilot: debug

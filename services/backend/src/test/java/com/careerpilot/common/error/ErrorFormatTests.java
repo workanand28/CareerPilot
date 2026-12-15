@@ -185,7 +185,7 @@ class ErrorFormatTests {
         }
     }
 
-    /** Accepts only the token "good". Real Clerk tokens are tested when they are added, on Day 5. */
+    /** Accepts only the token "good". SignInTests checks real tokens. */
     @TestConfiguration
     static class TestSignIn {
 
@@ -195,7 +195,8 @@ class ErrorFormatTests {
                 if (!token.equals("good")) {
                     throw new BadJwtException("refused because of " + SECRET);
                 }
-                return Jwt.withTokenValue(token).header("alg", "none").subject("user_test").build();
+                return Jwt.withTokenValue(token).header("alg", "none").subject("user_test")
+                        .claim("email", "test@example.com").build();
             };
         }
     }

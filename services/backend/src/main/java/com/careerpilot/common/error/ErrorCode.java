@@ -12,9 +12,11 @@ public enum ErrorCode {
     INVALID_REQUEST(HttpStatus.BAD_REQUEST, "The request is not valid. Check it and try again."),
     UNAUTHENTICATED(HttpStatus.UNAUTHORIZED, "Sign in to continue."),
     FORBIDDEN(HttpStatus.FORBIDDEN, "You do not have access to this."),
+    ACCOUNT_NOT_ACTIVE(HttpStatus.FORBIDDEN, "This account is not active."),
     NOT_FOUND(HttpStatus.NOT_FOUND, "We could not find this."),
     METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "This address does not support that method."),
-    INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong on our side. Try again later.");
+    INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong on our side. Try again later."),
+    SERVICE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "This service is not available right now. Try again in a minute.");
 
     private final HttpStatus status;
     private final String message;

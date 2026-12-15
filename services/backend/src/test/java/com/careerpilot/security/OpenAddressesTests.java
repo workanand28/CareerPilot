@@ -1,7 +1,5 @@
 package com.careerpilot.security;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import com.careerpilot.BackendTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -28,7 +26,7 @@ class OpenAddressesTests {
 
     @ParameterizedTest
     @ValueSource(strings = {
-        "/", "/api/v1/me", "/does-not-exist", "/error", "/login", "/logout", "/favicon.ico",
+        "/", "/api/v1/me", "/api/v1/workspaces/current", "/does-not-exist", "/error", "/login", "/logout", "/favicon.ico",
         "/actuator", "/actuator/env", "/actuator/health/liveness", "/.well-known/oauth-protected-resource"
     })
     void everyOtherAddressNeedsAToken(String address) {
@@ -44,14 +42,5 @@ class OpenAddressesTests {
     void writingNeedsATokenToo() {
         client.post().uri("/api/v1/candidate/profile").exchange().expectStatus().isUnauthorized();
         client.delete().uri("/api/v1/account").exchange().expectStatus().isUnauthorized();
-    }
-
-    @Test
-    void whenTheSignInServiceCannotBeReachedNoTokenIsAccepted() {
-        String body = client.get().uri("/api/v1/me").header("Authorization", "Bearer some.fake.token").exchange()
-                .expectStatus().isEqualTo(500)
-                .expectBody(String.class).returnResult().getResponseBody();
-
-        assertThat(body).contains("\"code\":\"INTERNAL_ERROR\"").doesNotContain("clerk", "Exception", "at org.");
     }
 }

@@ -35,6 +35,13 @@ spring:
         jwt:
           # No default on purpose: without it, the application does not start.
           issuer-uri: ${CLERK_ISSUER}
+          # Clerk's public keys. Without this line, Spring first asks Clerk for the address.
+          jwk-set-uri: ${spring.security.oauth2.resourceserver.jwt.issuer-uri}/.well-known/jwks.json
+
+careerpilot:
+  website:
+    # The addresses of our website, with commas between them. No default on purpose, as above.
+    origins: ${WEBSITE_ORIGINS}
 
 server:
   port: ${PORT:8080}

@@ -89,7 +89,7 @@ public final class TestDatabase implements ApplicationContextInitializer<Configu
     }
 
     /** The administrator of the temporary server. Supabase does not give anybody this much power. */
-    static Connection admin(String database) throws SQLException {
+    public static Connection admin(String database) throws SQLException {
         return DriverManager.getConnection(
                 "jdbc:postgresql://localhost:" + server.getPort() + "/" + database, "postgres", "unused");
     }

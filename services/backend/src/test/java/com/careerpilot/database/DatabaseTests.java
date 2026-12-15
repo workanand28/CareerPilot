@@ -5,6 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.careerpilot.BackendApplication;
 import com.careerpilot.BackendTest;
+import com.careerpilot.identity.CurrentUser;
+import com.careerpilot.identity.IdentityService;
+import com.careerpilot.identity.TenantTransaction;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -12,7 +15,6 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -20,7 +22,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.transaction.support.TransactionTemplate;
 
 /** The database that the migrations build, seen through the application's own connection. */
 @BackendTest
@@ -30,7 +31,10 @@ class DatabaseTests {
     private JdbcClient database;
 
     @Autowired
-    private TransactionTemplate transaction;
+    private TenantTransaction tenant;
+
+    @Autowired
+    private IdentityService identities;
 
     @Test
     void theSixMigrationsCreateThe48TablesAndCpOwnerOwnsThem() throws SQLException {
@@ -84,19 +88,19 @@ class DatabaseTests {
 
     @Test
     void aUserCannotReadOrChangeTheProfileOfAnotherUser() {
-        User anna = newUser("anna");
-        User ben = newUser("ben");
-        as(anna, () -> database.sql("INSERT INTO cp.candidate_profiles (workspace_id, full_name) VALUES (?, 'Anna')")
-                .param(anna.workspace()).update());
+        CurrentUser anna = newUser("anna");
+        CurrentUser ben = newUser("ben");
+        tenant.run(anna, () -> database.sql("INSERT INTO cp.candidate_profiles (workspace_id, full_name) VALUES (?, 'Anna')")
+                .param(anna.workspaceId()).update());
 
         String read = "SELECT full_name FROM cp.candidate_profiles";
-        assertThat(as(anna, () -> database.sql(read).query(String.class).list())).containsExactly("Anna");
-        assertThat(as(ben, () -> database.sql(read).query(String.class).list())).isEmpty();
+        assertThat(tenant.run(anna, () -> database.sql(read).query(String.class).list())).containsExactly("Anna");
+        assertThat(tenant.run(ben, () -> database.sql(read).query(String.class).list())).isEmpty();
         assertThat(database.sql(read).query(String.class).list()).as("without a user").isEmpty();
-        assertThat(as(ben, () -> database.sql("UPDATE cp.candidate_profiles SET full_name = 'Ben'").update())).isZero();
-        assertThatThrownBy(() -> as(ben, () -> database
+        assertThat(tenant.run(ben, () -> database.sql("UPDATE cp.candidate_profiles SET full_name = 'Ben'").update())).isZero();
+        assertThatThrownBy(() -> tenant.run(ben, () -> database
                 .sql("INSERT INTO cp.candidate_profiles (workspace_id, full_name) VALUES (?, 'Ben')")
-                .param(anna.workspace()).update())).hasStackTraceContaining("row-level security");
+                .param(anna.workspaceId()).update())).hasStackTraceContaining("row-level security");
     }
 
     @Test
@@ -109,18 +113,8 @@ class DatabaseTests {
                 .hasStackTraceContaining("it signed in as migration. Check DB_APP_USER.");
     }
 
-    private User newUser(String name) {
-        return database.sql("SELECT user_id, workspace_id FROM cp.bootstrap_identity(?, ?)")
-                .params("test_" + name + "_" + UUID.randomUUID(), name + "@example.com")
-                .query((row, number) -> new User(row.getObject(1, UUID.class), row.getObject(2, UUID.class))).single();
-    }
-
-    private <T> T as(User user, Supplier<T> work) {
-        return transaction.execute(status -> {
-            database.sql("SELECT set_config('app.workspace_id', ?, true), set_config('app.user_id', ?, true)")
-                    .params(user.workspace().toString(), user.id().toString()).query().listOfRows();
-            return work.get();
-        });
+    private CurrentUser newUser(String name) {
+        return identities.findActive("test_" + name + "_" + UUID.randomUUID(), name + "@example.com").orElseThrow();
     }
 
     /** Reads as the administrator of the temporary server, who sees everything. */
@@ -133,8 +127,5 @@ class DatabaseTests {
             }
         }
         return lines;
-    }
-
-    private record User(UUID id, UUID workspace) {
     }
 }

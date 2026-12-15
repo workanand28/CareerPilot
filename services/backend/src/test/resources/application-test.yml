@@ -1,2 +1,3 @@
-# ".invalid" never exists, so no test can reach a real sign-in service.
+# ".invalid" never exists, so no test can reach a real sign-in service. FakeClerk replaces it.
 CLERK_ISSUER: https://clerk.invalid
+WEBSITE_ORIGINS: https://website.example
