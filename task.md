@@ -48,6 +48,11 @@ What is built, how it was tested, and what is still open. Newest day first.
   - [x] Every dashboard page also calls `auth.protect()`. A lint rule from Clerk fails when a page forgets it
 - [x] **Browser tests** for signed-out visitors in `tests/signed-out.spec.ts`, with Playwright
 - [x] **Documents:** the README explains how to run the website and how to add a dashboard page
+- [x] **Fixed after a check of Days 1–4**
+  - [x] The side menu stays closed after a reload. The dashboard layout now reads the cookie that the menu saves
+  - [x] `npm run typecheck` works on a fresh copy of the project. `npx tsc --noEmit` alone failed there, because Next.js had not made its types yet
+  - [x] `CLERK_ISSUER` in the local backend `.env` was still the example value, so every token got error 500. A wrong token now gets 401
+  - [x] The browser test of the sign-in page waits up to 30 seconds for Clerk's form. With 5 seconds it sometimes failed
 
 **Tested**
 
@@ -59,6 +64,7 @@ What is built, how it was tested, and what is still open. Newest day first.
 - Removed the redirect from `proxy.ts` for a moment: the page's own check still refused a signed-out visitor.
 - Added a page without a check for a moment: `npm run lint` failed, as it should.
 - Searched the files that go to the browser for the secret key: not found.
+- Side menu, in a temporary copy with an open test page: it kept its state after a reload and after leaving the dashboard, and did not flash open while loading.
 
 **Good to know**
 
@@ -68,7 +74,7 @@ What is built, how it was tested, and what is still open. Newest day first.
 - Clerk's bot protection stops automated sign-ups. A test that signs up needs the package `@clerk/testing`.
 - A password needs at least 15 characters. This is a setting in the Clerk dashboard.
 - Clerk also offers sign-in with Google, LinkedIn and X. It uses Clerk's shared test accounts for this. The live website needs its own (Day 64).
-- The browser tests use Microsoft Edge and the keys in `.env.local`. For the automatic checks on GitHub, add the keys as GitHub secrets and check the browser (Day 6).
+- The browser tests use Microsoft Edge and the keys in `.env.local`. For the automatic checks on GitHub, add the keys as GitHub secrets, check the browser, and use `npm run typecheck` for the types (Day 6).
 - Next.js writes `apps/web/AGENTS.md` when the website starts. It holds notes for AI coding tools. If you delete it, it comes back.
 - The website starts, and lint passes, on Node.js 23.3 too. The project still uses version 26.
 
@@ -77,7 +83,7 @@ What is built, how it was tested, and what is still open. Newest day first.
 - [ ] Sign up once with a real email address. Only the made-up user was tested
 - [ ] Try sign-in with Google, LinkedIn and X, or turn off the ones you do not want
 - [ ] Delete the made-up user `careerpilot-day4+clerk_test@example.com` in the Clerk dashboard when you no longer need it
-- [ ] A browser test for signed-in users (Day 5, when the dashboard shows real data)
+- [ ] A browser test for signed-in users (Day 5, when the dashboard shows real data). Include the side menu: closed must stay closed after a reload
 
 **Rules check**
 

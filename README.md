@@ -53,6 +53,7 @@ Run these commands in `apps/web`. Do the first two steps once.
 | What you want | Command |
 |---|---|
 | Check the code | `npm run lint` |
+| Check the types | `npm run typecheck` |
 | Build it as for the live website | `npm run build` |
 | Run the browser tests. They use Microsoft Edge and need `.env.local` | `npm test` |
 

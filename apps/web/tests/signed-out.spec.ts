@@ -8,7 +8,8 @@ for (const path of dashboardPages) {
     await page.goto(path);
 
     await expect(page).toHaveURL(/\/sign-in/);
-    await expect(page.getByRole("heading", { name: /sign in/i })).toBeVisible();
+    // The form comes from Clerk's server, which can take longer than the usual 5 seconds.
+    await expect(page.getByRole("heading", { name: /sign in/i })).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole("navigation", { name: "Dashboard" })).toHaveCount(0);
   });
 
