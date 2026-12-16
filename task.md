@@ -8,26 +8,79 @@ What is built, how it was tested, and what is still open. Newest day first.
 
 ## Status on 13 December 2026
 
-**Now:** Day 4 of 70 is done. People can sign up, sign in, see an empty dashboard and sign out. Three small steps of Day 3 are open, and two-step login of Day 1.
+**Now:** Day 5 of 70 is built. The dashboard shows the email and the plan of the signed-in user, from the backend. One setting in the Clerk dashboard is still open: without it, a new user sees an error. Three small steps of Day 3 are open too, and two-step login of Day 1.
 
 | Part | State | Where |
 |---|---|---|
 | Design | Ready. A 14 lists the open decisions | `docs/spec` |
 | Database schema | Revision 3, 48 tables in six Flyway migrations. They run on Supabase (PostgreSQL 17.12) | `docs/spec/sql`, `services/backend/src/main/resources/db/migration` |
 | Schema tests | 171 passed, 0 failed | `docs/spec/sql/schema-check` |
-| Backend | Creates the tables, checks for a token and answers errors in one format. No features yet. 44 tests passed | `services/backend` |
-| Website | Landing page, sign-up, sign-in, sign-out and an empty dashboard. Not connected to the backend yet. 3 browser tests passed | `apps/web` |
+| Backend | Accepts Clerk sign-ins, creates a workspace for each new user, and answers `/me` and `/workspaces/current`. 88 tests passed | `services/backend` |
+| Website | Landing page, sign-up, sign-in, sign-out and a dashboard with the email and plan. The signed-in browser tests wait for the Clerk setting | `apps/web` |
 | Sign-in (Clerk) | Development application with email verification. The live one comes on Day 64 | Clerk dashboard, `apps/web/.env.local` |
 | CI | Not started (Day 6) | |
 | GitHub | Pushed. The repository is public | [workanand28/CareerPilot](https://github.com/workanand28/CareerPilot) |
 
-**Next:** Day 5, connect the website to the backend.
+**Next:** the Clerk setting of Day 5, then Day 6, prove that users are isolated.
 
 ---
 
 ## Log
 
 <!-- Paste new entries directly below this line. -->
+
+### Day 5: Connect the website to the backend (13 December 2026, in progress)
+
+**Done**
+
+- [x] **Clerk tokens** in `security`
+  - [x] Spring checks the signature, the issuer and the expiry. `ClerkTokenValidator` checks the website (`azp`) and refuses a sign-in that is not complete
+  - [x] Only the addresses in `WEBSITE_ORIGINS` may call the backend from a browser (CORS). The live service does not start without this setting
+  - [x] While Clerk does not answer, the backend answers 503 `SERVICE_UNAVAILABLE`
+- [x] **The user and the workspace** in `identity/IdentityService`
+  - [x] `cp.lookup_identity` finds the user. `cp.bootstrap_identity` creates a new one, and saves a changed email
+  - [x] `SignedInUserConverter` runs this for every request with a token. A user or workspace that is not active gets 403 `ACCOUNT_NOT_ACTIVE` at every address
+- [x] **Tenant context:** `identity/TenantTransaction` is the one helper for user data
+- [x] **Endpoints:** `GET /api/v1/me` and `GET /api/v1/workspaces/current`
+- [x] **Dashboard:** "Your account" shows the email and the plan. `lib/backend.ts` asks the backend, and `app/(dashboard)/error.tsx` has a "Try again" button
+- [x] **Browser tests** for signed-in users in `tests/signed-in.spec.ts`. They start their own backend with a temporary database
+
+**Tested**
+
+- `mvn verify`: 88 passed, 0 failed. `FakeClerk` signs the tokens, and the backend checks them like real ones.
+- Bad tokens are refused: expired, from another Clerk application, for another website, signed with another key, not signed, and changed after signing.
+- "Wrong user" tests: a user who sends the ids of another user still gets only their own data. In one browser, the next user sees nothing of the user before.
+- Eight first requests at the same time create one workspace.
+- Broke the code on purpose in 14 ways. The tests caught all 14.
+- With real Clerk sign-ins and a temporary database:
+  - The three signed-in and three signed-out browser tests passed. The two test users were put into that database by hand, because the Clerk setting below is missing.
+  - Without that step, the dashboard shows its error page, as expected.
+- On the built website: after an error, "Try again" works, and the browser gets no details of the error.
+- `npm run lint`, `npm run typecheck` and `npm run build`: no errors. `npm audit`: 0 vulnerabilities.
+
+**Good to know**
+
+- A Clerk token has no email by default. The claim `email` is a setting in the Clerk dashboard (README, "Website", step 3). The live Clerk application needs it too (Day 64).
+- The backend remembers an active user for 30 seconds. A suspended or deleted account can work for that long.
+- `TenantTransaction` refuses to start inside an open transaction, because that could change the user in the middle of the work. Start it once, at the outside.
+- A token without `azp` is accepted, as Clerk's guide says. All real tokens we saw had it.
+- A request from another website gets a short plain text with error 403, not our error format. Browsers do not show it to that website.
+- `npm test` stops the backend by force, so one temporary PostgreSQL keeps running. The next start of a temporary database stops it, if it is older than 10 minutes.
+- `npm test` creates two made-up users in Clerk, `careerpilot-anna+clerk_test@example.com` and `careerpilot-ben+clerk_test@example.com`. Keep them for the tests.
+
+**Still open**
+
+- [ ] Add the claim `email` in the Clerk dashboard, then run `npm test` in `apps/web`
+- [ ] Sign up as a new user with the Supabase database and see the dashboard. This is the "Done when" of Day 5
+- [ ] Show a clear message when the account is not active. Today it is the general error page (Day 58, when an admin can suspend an account)
+
+**Rules check**
+
+- [ ] Finished and tested before the next task: the Clerk setting is open
+- [x] No password, key or real resume in Git
+- [x] Every new table, page and endpoint has a "wrong user" test: `AccountTests`, `TenantTransactionTests` and `tests/signed-in.spec.ts`
+- [x] Code and amendment agree: A 3 now says where the email comes from, and Appendix B why we check `azp` and not the audience
+- [x] Work committed
 
 ### Day 4: Start the website (13 December 2026)
 
@@ -83,7 +136,7 @@ What is built, how it was tested, and what is still open. Newest day first.
 - [ ] Sign up once with a real email address. Only the made-up user was tested
 - [ ] Try sign-in with Google, LinkedIn and X, or turn off the ones you do not want
 - [ ] Delete the made-up user `careerpilot-day4+clerk_test@example.com` in the Clerk dashboard when you no longer need it
-- [ ] A browser test for signed-in users (Day 5, when the dashboard shows real data). Include the side menu: closed must stay closed after a reload
+- [x] A browser test for signed-in users, with the side menu (written on Day 5)
 
 **Rules check**
 
@@ -181,12 +234,12 @@ What is built, how it was tested, and what is still open. Newest day first.
 - The packaged application does not start without `CLERK_ISSUER`. This is on purpose.
 - Throw `ApiException` from a service to send a code and a message. The user sees the message.
 - Spring Security 7 opens `/.well-known/oauth-protected-resource` by itself. `SecurityConfig` removes it, and a test checks this.
-- While Clerk cannot be reached, a request with a token answers 500, not 401. Decide on Day 5 if 503 is better.
+- While Clerk cannot be reached, a request with a token answers 500, not 401. Since Day 5 it answers 503.
 - Tomcat refuses an address that is not valid HTTP, such as `/[`, before it reaches our code. The answer is a plain 400 page without our format.
 
 **Still open**
 
-- [ ] Check real Clerk tokens (Day 5)
+- [x] Check real Clerk tokens (done on Day 5)
 
 **Rules check**
 

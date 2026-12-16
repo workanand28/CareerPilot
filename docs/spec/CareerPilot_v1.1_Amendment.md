@@ -62,7 +62,9 @@ SELECT set_config('app.workspace_id', :workspaceId, true),
 - Workers set the workspace and leave the user empty. Application events are then recorded as `SYSTEM`.
 - The workspace comes from the verified Clerk token through `cp.lookup_identity`, never from the request body.
 
-**The API must also check status.** `lookup_identity` returns the user's status but not the workspace's. Reject the request unless the user and `workspaces.status` are both `ACTIVE`.
+**The API must also check status.** `lookup_identity` returns the user's status but not the workspace's. Reject the request unless the user and `workspaces.status` are both `ACTIVE`. The API remembers an active user for 30 seconds, so a suspended or deleted account can work for at most that long.
+
+**The email comes from the token too.** `cp.bootstrap_identity` needs an email, but a Clerk session token has none by default. A setting in Clerk adds it as the claim `email`. When the claim changes, the API calls `cp.bootstrap_identity` again to save the new address.
 
 ## 4. Job sources
 
@@ -560,6 +562,7 @@ The HTTP mapping is **[Proposed]**.
 | §6.5 `integration_credentials` keyed by workspace | Contradicts §5.3 and §5.4, where the key is the employer's |
 | §7.3 score bands 80-89 and 90-100 | Leave 89.5 undefined. See section 5.2 |
 | §9.4 ceiling "per workspace/user" | Per workspace |
+| §14.1 audience validation of the Clerk token | A Clerk session token has no audience. The API checks the authorized party (`azp`), which is the website the token was made for |
 | §12 RabbitMQ in week 8 | A queue is needed in week 2 |
 | §16.4 steps numbered 12 to 19 | They are steps 1 to 8 |
 

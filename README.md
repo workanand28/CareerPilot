@@ -2,16 +2,16 @@
 
 CareerPilot AI helps people find jobs that fit their confirmed profile, prepare a truthful tailored resume for each one, and track their applications.
 
-It is in early development. The website and the backend both run, but they are not connected yet.
+It is in early development. You can sign up, sign in and see your account, but there are no job features yet.
 
 ## What works today
 
-Day 4 of 70 is done (13 December 2026).
+Day 5 of 70 is built (13 December 2026).
 
 | Part | Works now | Next |
 |---|---|---|
-| Website | Landing page, sign-up with email verification, sign-in, sign-out and an empty dashboard that needs sign-in | Show your email and plan on the dashboard (Day 5) |
-| Backend | Starts, creates the database tables, answers the health check and refuses every other request without a valid sign-in | Accept sign-ins from the website and create a workspace for each new user (Day 5) |
+| Website | Landing page, sign-up with email verification, sign-in, sign-out and a dashboard that shows your email and plan | Profile pages (Day 9) |
+| Backend | Accepts sign-ins from the website, creates a workspace for each new user and answers `GET /api/v1/me` and `GET /api/v1/workspaces/current` | More tests that users are isolated (Day 6) |
 | Database | 48 tables on Supabase. Rules in the database keep each user's data apart | |
 | Automatic checks on GitHub | Not started | Day 6 |
 
@@ -40,22 +40,31 @@ Docker and a local PostgreSQL are not needed.
 
 ## How to run it
 
-The website and the backend run separately. Start each one in its own terminal.
+The dashboard needs both the website and the backend. Start each one in its own terminal.
 
 ### Website
 
-Run these commands in `apps/web`. Do the first two steps once.
+Run these commands in `apps/web`. Do the first three steps once.
 
 1. Install the packages with `npm ci`.
 2. Copy `.env.example` to `.env.local` and put in the two keys of your Clerk application. They are in the Clerk dashboard under **Configure > API keys**. Use the development keys.
-3. Start the website with `npm run dev` and open http://localhost:3000. Press `Ctrl+C` to stop.
+3. Let Clerk tell the backend the email of each user. In the Clerk dashboard, open **Sessions**. Under **Customize session token**, put this in the **Claims** editor and save:
+
+   ```json
+   { "email": "{{user.primary_email_address}}" }
+   ```
+
+   Without it, the dashboard says "We could not load this page" to every new user.
+4. Start the website with `npm run dev` and open http://localhost:3000. Press `Ctrl+C` to stop.
 
 | What you want | Command |
 |---|---|
 | Check the code | `npm run lint` |
 | Check the types | `npm run typecheck` |
 | Build it as for the live website | `npm run build` |
-| Run the browser tests. They use Microsoft Edge and need `.env.local` | `npm test` |
+| Run the browser tests. Stop the website and the backend first | `npm test` |
+
+The browser tests use Microsoft Edge, `.env.local` and the backend's `.env` with your `CLERK_ISSUER`. They start the website and a backend with a temporary database by themselves, and create two made-up users in your Clerk development application.
 
 To try sign-up without a real email address, use one like `name+clerk_test@example.com`. No email is sent, and the code is always `424242`. This works only with development keys.
 
@@ -64,6 +73,7 @@ To try sign-up without a real email address, use one like `name+clerk_test@examp
 1. Create it in `app/(dashboard)`, and start the page with `await auth.protect()`. `npm run lint` fails without it.
 2. Add its address to the menu in `components/dashboard/app-sidebar.tsx`.
 3. Add its address to `tests/signed-out.spec.ts`.
+4. Get its data from the backend with a function in `lib/backend.ts`.
 
 ### Backend
 
@@ -75,7 +85,15 @@ Run these commands in `services/backend`.
 | Run it with your Supabase database. Do the setup below first | `mvn spring-boot:run` |
 | Run the tests | `mvn verify` |
 
-Then open http://localhost:8080/actuator/health. It must say `"status":"UP"`. Every other address answers 401 until you send a Clerk token. Press `Ctrl+C` to stop.
+Then open http://localhost:8080/actuator/health. It must say `"status":"UP"`. Every other address answers 401 without a Clerk token, so use it through the website. Press `Ctrl+C` to stop.
+
+To accept sign-ins, the backend needs your `CLERK_ISSUER` in `.env`, also when it runs with the temporary database (step 3 below).
+
+### Add an endpoint
+
+1. Take the user from `@AuthenticationPrincipal CurrentUser user`. Never take a user id or a workspace id from the request.
+2. Read and write user data inside `TenantTransaction.run(user, ...)`, not with `@Transactional`. Without it, the database returns no rows.
+3. Add a "wrong user" test, as in `AccountTests`.
 
 ### Set up a Supabase database
 

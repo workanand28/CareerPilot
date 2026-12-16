@@ -128,18 +128,19 @@ Read first: A 2 and A 3, B 4 and B 11.
 ### Day 5: Connect the website to the backend
 
 - [ ] **Check the Clerk token in the backend**
-  - [ ] Verify its signature, issuer, expiry and authorized party
-  - [ ] Allow requests only from your website's address (CORS)
-- [ ] **Find the user's workspace**
-  - [ ] Call `cp.lookup_identity`; for a new user, call `cp.bootstrap_identity`
-  - [ ] Refuse the request unless the user and the workspace are both `ACTIVE`
-  - [ ] Never take a workspace id from the request
-- [ ] **Set the tenant context**
-  - [ ] Write one helper that runs the two `set_config` lines at the start of every transaction (A 3)
-  - [ ] Make every service use it
-- [ ] **Build the first real endpoints**
-  - [ ] `GET /me` and `GET /workspaces/current`
-  - [ ] Show the user's email and plan on the dashboard
+  - [ ] Add the claim `email` in the Clerk dashboard (README, "Website", step 3)
+  - [x] Verify its signature, issuer, expiry and authorized party
+  - [x] Allow requests only from your website's address (CORS)
+- [x] **Find the user's workspace**
+  - [x] Call `cp.lookup_identity`; for a new user, call `cp.bootstrap_identity`
+  - [x] Refuse the request unless the user and the workspace are both `ACTIVE`
+  - [x] Never take a workspace id from the request
+- [x] **Set the tenant context**
+  - [x] Write one helper that runs the two `set_config` lines at the start of every transaction (A 3)
+  - [x] Make every service use it
+- [x] **Build the first real endpoints**
+  - [x] `GET /me` and `GET /workspaces/current`
+  - [x] Show the user's email and plan on the dashboard
 
 **Done when:** a new user signs in and sees their own workspace.
 
