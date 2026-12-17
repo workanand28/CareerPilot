@@ -44,18 +44,11 @@ The dashboard needs both the website and the backend. Start each one in its own 
 
 ### Website
 
-Run these commands in `apps/web`. Do the first three steps once.
+Run these commands in `apps/web`. Do the first two steps once.
 
 1. Install the packages with `npm ci`.
 2. Copy `.env.example` to `.env.local` and put in the two keys of your Clerk application. They are in the Clerk dashboard under **Configure > API keys**. Use the development keys.
-3. Let Clerk tell the backend the email of each user. In the Clerk dashboard, open **Sessions**. Under **Customize session token**, put this in the **Claims** editor and save:
-
-   ```json
-   { "email": "{{user.primary_email_address}}" }
-   ```
-
-   Without it, the dashboard says "We could not load this page" to every new user.
-4. Start the website with `npm run dev` and open http://localhost:3000. Press `Ctrl+C` to stop.
+3. Start the website with `npm run dev` and open http://localhost:3000. Press `Ctrl+C` to stop.
 
 | What you want | Command |
 |---|---|
@@ -87,7 +80,7 @@ Run these commands in `services/backend`.
 
 Then open http://localhost:8080/actuator/health. It must say `"status":"UP"`. Every other address answers 401 without a Clerk token, so use it through the website. Press `Ctrl+C` to stop.
 
-To accept sign-ins, the backend needs your `CLERK_ISSUER` in `.env`, also when it runs with the temporary database (step 3 below).
+To accept sign-ins, the backend needs your `CLERK_ISSUER` and `CLERK_SECRET_KEY` in `.env`, also when it runs with the temporary database (step 3 below). It uses the secret key to ask Clerk for the email of each new user. Without it, a new user sees "We could not load this page".
 
 ### Add an endpoint
 
@@ -101,7 +94,7 @@ You do this once for each new database.
 
 1. In Supabase, create a project in the region closest to your users. Generate the database password there and save it in a password manager.
 2. Check the [Data API settings](https://supabase.com/dashboard/project/_/integrations/data_api/settings): `cp` must not be in the list of exposed schemas.
-3. In `services/backend`, copy `.env.example` to `.env`. Set `CLERK_ISSUER` to the Frontend API URL from the Clerk dashboard. With the example value the backend starts, but it cannot check a sign-in.
+3. In `services/backend`, copy `.env.example` to `.env`. From the Clerk dashboard, **Configure > API keys**, set `CLERK_ISSUER` to the Frontend API URL and `CLERK_SECRET_KEY` to the secret key, the same one as in `apps/web/.env.local`. With the example values the backend starts, but it cannot check a sign-in.
 4. In Supabase, click **Connect** and choose **Session pooler**. Copy the host, the user and your password to the three database lines in `.env`.
 5. Run the setup. It creates the roles `cp_owner`, `cp_app` and `cp_system`, gives the last two strong passwords, and saves those in `.env`:
 

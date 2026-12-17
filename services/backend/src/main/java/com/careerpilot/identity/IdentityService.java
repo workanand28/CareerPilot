@@ -16,6 +16,7 @@ public class IdentityService {
 
     private final JdbcClient database;
     private final TenantTransaction tenant;
+    private final ClerkUsers clerk;
 
     /**
      * Every request needs this answer. It may be this old, so a suspended or deleted account can work a little
@@ -24,18 +25,22 @@ public class IdentityService {
     private final Cache<SignIn, CurrentUser> activeUsers =
             Caffeine.newBuilder().expireAfterWrite(Duration.ofSeconds(30)).maximumSize(10_000).build();
 
-    IdentityService(JdbcClient database, TenantTransaction tenant) {
+    IdentityService(JdbcClient database, TenantTransaction tenant, ClerkUsers clerk) {
         this.database = database;
         this.tenant = tenant;
+        this.clerk = clerk;
     }
 
     /**
      * Empty when the user or the workspace is not active.
      *
-     * @param email from the verified token. Null is fine for a user we already know
+     * @param email the claim "email" of the verified token, if Clerk is set up to send it. Without it, the
+     *              backend asks Clerk for the email of a new user, and keeps the saved one of a known user
+     * @throws ClerkUnavailableException when the backend had to ask Clerk, and Clerk did not answer
      */
     public Optional<CurrentUser> findActive(String clerkUserId, String email) {
-        SignIn signIn = new SignIn(clerkUserId, email);
+        // Clerk sends a name it does not know back as text, such as "{{user.mail}}".
+        SignIn signIn = new SignIn(clerkUserId, email != null && email.contains("@") ? email : null);
         CurrentUser known = activeUsers.getIfPresent(signIn);
         if (known != null) {
             return Optional.of(known);
@@ -71,13 +76,9 @@ public class IdentityService {
     }
 
     private Identity create(SignIn signIn) {
-        // Clerk sends a name it does not know back as text, such as "{{user.mail}}".
-        if (signIn.email() == null || !signIn.email().contains("@")) {
-            throw new IllegalStateException("The Clerk token has no valid claim \"email\". "
-                    + "Add it in the Clerk dashboard, as the README explains.");
-        }
+        String email = signIn.email() != null ? signIn.email() : clerk.primaryEmail(signIn.clerkUserId());
         return database.sql("SELECT user_id, workspace_id, member_role AS role, user_status FROM cp.bootstrap_identity(?, ?)")
-                .params(signIn.clerkUserId(), signIn.email()).query(Identity.class).single();
+                .params(signIn.clerkUserId(), email).query(Identity.class).single();
     }
 
     private Account readAccount(CurrentUser user) {

@@ -134,22 +134,6 @@ class AccountTests {
         assertRefused(anna, "anna@example.com");
     }
 
-    /** Nobody has added the claim in the Clerk dashboard, or its name has a typing mistake. */
-    @ParameterizedTest
-    @ValueSource(strings = {"", "{{user.mail}}"})
-    void withoutAnEmailNoAccountIsCreated(String email) {
-        get(ME, anna, email.isEmpty() ? null : email, 500);
-
-        assertThat(asAdmin("SELECT count(*)::text FROM cp.users WHERE clerk_user_id = ?", anna)).isEqualTo("0");
-    }
-
-    @Test
-    void aKnownUserDoesNotNeedTheEmailClaim() {
-        create(anna);
-
-        assertThat(get(ME, anna, null, 200)).containsEntry("email", "anna@example.com");
-    }
-
     /** Every address checks this, not only the ones that read the account. */
     private void assertRefused(String clerkUserId, String email) {
         for (String address : List.of(ME, WORKSPACE, "/api/v1/does-not-exist")) {

@@ -127,8 +127,8 @@ Read first: A 2 and A 3, B 4 and B 11.
 
 ### Day 5: Connect the website to the backend
 
-- [ ] **Check the Clerk token in the backend**
-  - [ ] Add the claim `email` in the Clerk dashboard (README, "Website", step 3)
+- [x] **Check the Clerk token in the backend**
+  - [x] Get the email of a new user from Clerk's API (A 3)
   - [x] Verify its signature, issuer, expiry and authorized party
   - [x] Allow requests only from your website's address (CORS)
 - [x] **Find the user's workspace**

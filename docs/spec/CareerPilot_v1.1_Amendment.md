@@ -64,7 +64,7 @@ SELECT set_config('app.workspace_id', :workspaceId, true),
 
 **The API must also check status.** `lookup_identity` returns the user's status but not the workspace's. Reject the request unless the user and `workspaces.status` are both `ACTIVE`. The API remembers an active user for 30 seconds, so a suspended or deleted account can work for at most that long.
 
-**The email comes from the token too.** `cp.bootstrap_identity` needs an email, but a Clerk session token has none by default. A setting in Clerk adds it as the claim `email`. When the claim changes, the API calls `cp.bootstrap_identity` again to save the new address.
+**The email comes from Clerk.** `cp.bootstrap_identity` needs an email, but a Clerk session token has none by default. For a user it does not know yet, the API asks Clerk's Backend API (`GET /v1/users/{id}`, with the secret key) and takes the primary address, only if Clerk marks it verified. Requests that arrive together for the same new user share one answer. If Clerk does not answer or asks us to wait, the API answers 503 and creates nothing. A known user is not looked up again. If a setting in Clerk adds the address to the token as the claim `email`, the API uses the claim instead, and calls `cp.bootstrap_identity` again when it changes, to save the new address.
 
 ## 4. Job sources
 

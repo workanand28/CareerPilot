@@ -35,8 +35,8 @@ class SecurityErrorHandler implements AuthenticationEntryPoint, AccessDeniedHand
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException ex)
             throws IOException {
         if (ex instanceof AuthenticationServiceException) {
-            // The token may be fine: we could not get Clerk's public keys to check it.
-            log.error("Cannot check tokens, because Clerk does not answer", ex);
+            // The token may be fine: Clerk did not give us its public keys to check it, or the email of a new user.
+            log.error("Cannot finish the sign-in, because Clerk does not answer", ex);
             write(response, ErrorCode.SERVICE_UNAVAILABLE);
             return;
         }

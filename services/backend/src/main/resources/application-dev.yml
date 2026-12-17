@@ -13,6 +13,9 @@ spring:
 careerpilot:
   website:
     origins: ${WEBSITE_ORIGINS:http://localhost:3000}
+  clerk:
+    # Lets the application start before you have a Clerk account. Clerk refuses this key, so a new user gets an error.
+    secret-key: ${CLERK_SECRET_KEY:sk_test_not_set_up}
 
 logging:
   level:

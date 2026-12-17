@@ -42,6 +42,11 @@ careerpilot:
   website:
     # The addresses of our website, with commas between them. No default on purpose, as above.
     origins: ${WEBSITE_ORIGINS}
+  clerk:
+    # The backend asks Clerk's API for the email of each new user. Clerk dashboard, "API keys": the secret key
+    # of the same application as CLERK_ISSUER. No default on purpose, as above.
+    secret-key: ${CLERK_SECRET_KEY}
+    api-url: https://api.clerk.com/v1
 
 server:
   port: ${PORT:8080}
