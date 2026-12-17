@@ -8,7 +8,7 @@ What is built, how it was tested, and what is still open. Newest day first.
 
 ## Status on 15 December 2026
 
-**Now:** Day 5 of 70 is built. The dashboard shows the email and the plan of the signed-in user, from the backend. The backend gets the email of a new user from Clerk's API, so no setting in the Clerk dashboard is needed. The last check of Day 5 is open: sign up with the Supabase database. Three small steps of Day 3 are open too, and two-step login of Day 1.
+**Now:** Day 5 of 70 is done. A new user can sign up with the Supabase database and sees their own email and plan on the dashboard. The backend gets the email of a new user from Clerk's API, so no setting in the Clerk dashboard is needed. Three small steps of Day 3 are open, and two-step login of Day 1.
 
 | Part | State | Where |
 |---|---|---|
@@ -21,7 +21,7 @@ What is built, how it was tested, and what is still open. Newest day first.
 | CI | Not started (Day 6) | |
 | GitHub | Pushed. The repository is public | [workanand28/CareerPilot](https://github.com/workanand28/CareerPilot) |
 
-**Next:** sign up with the Supabase database (Day 5), then Day 6, prove that users are isolated.
+**Next:** Day 6, prove that users are isolated.
 
 ---
 
@@ -29,7 +29,7 @@ What is built, how it was tested, and what is still open. Newest day first.
 
 <!-- Paste new entries directly below this line. -->
 
-### Day 5: Connect the website to the backend (13 and 15 December 2026, in progress)
+### Day 5: Connect the website to the backend (13 and 15 December 2026)
 
 **Done**
 
@@ -83,12 +83,12 @@ What is built, how it was tested, and what is still open. Newest day first.
 **Still open**
 
 - [x] ~~Add the claim `email` in the Clerk dashboard~~ Not needed any more: the backend asks Clerk's API. `npm test` in `apps/web`: 7 passed
-- [ ] Sign up as a new user with the Supabase database and see the dashboard. This is the "Done when" of Day 5
+- [x] Sign up as a new user with the Supabase database and see the dashboard. This is the "Done when" of Day 5. Done on 15 December: `careerpilot-supabase-20261215+clerk_test@example.com` signed up on the sign-up page, with the backend on Supabase. The dashboard showed this email and the plan Free, and the backend logged no error
 - [ ] Show a clear message when the account is not active. Today it is the general error page (Day 58, when an admin can suspend an account)
 
 **Rules check**
 
-- [ ] Finished and tested before the next task: the sign-up with the Supabase database is open
+- [x] Finished and tested before the next task. The message for an account that is not active waits for Day 58
 - [x] No password, key or real resume in Git
 - [x] Every new table, page and endpoint has a "wrong user" test: `AccountTests`, `EmailFromClerkTests`, `TenantTransactionTests` and `tests/signed-in.spec.ts`
 - [x] Code and amendment agree: A 3 now says that the email comes from Clerk's API, and Appendix B why we check `azp` and not the audience
