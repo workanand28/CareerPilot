@@ -13,7 +13,7 @@ Week 1 of 10 is done (18 December 2026). Its code has the Git tag `week-1`.
 | Part | Works now | Next |
 |---|---|---|
 | Website | Landing page, sign-up with email verification, sign-in, sign-out and a dashboard that shows your email and plan | Profile pages (Day 9) |
-| Backend | Accepts sign-ins from the website, creates a workspace for each new user and answers `GET /api/v1/me` and `GET /api/v1/workspaces/current`. The candidate's profile and eligibility: `GET`, `POST` and `PUT /api/v1/candidate/profile`, and `PUT /api/v1/candidate/eligibility` | The profile's sections and its history (Day 8) |
+| Backend | Accepts sign-ins from the website, creates a workspace for each new user and answers `GET /api/v1/me` and `GET /api/v1/workspaces/current`. The candidate's profile: `GET`, `POST` and `PUT /api/v1/candidate/profile`, `PUT /api/v1/candidate/eligibility`, and five sections (`skills`, `projects`, `experiences`, `education` and `certifications`), each with `GET`, `POST`, `PUT` and `DELETE`. Every change saves a new version of the profile | Resume upload and the background worker (Day 10) |
 | Database | 48 tables on Supabase. Rules in the database keep each user's data apart, and tests check this for every table | |
 | Automatic checks on GitHub | On every push: the backend's build and tests, the schema tests, and the website's lint, type check and build | |
 
@@ -169,7 +169,8 @@ In `services/backend`:
 1. Take the user from `@AuthenticationPrincipal CurrentUser user`. Never take a user id or a workspace id from the request.
 2. Read and write user data inside `tenant.run(user, () -> ...)`, where `tenant` is the `TenantTransaction` bean, not with `@Transactional`. Without it, the database returns no rows.
 3. Check the request with annotations such as `@NotBlank` and `@Valid @RequestBody`. For a rule that needs two fields, throw `ApiException.invalidField`. Either way, the client gets `INVALID_REQUEST` and the field.
-4. Add a "wrong user" test, as in `AccountTests` and `ProfileTests`.
+4. To change the candidate's profile or one of its sections, do it in `history.change(user, profile -> ...)`, where `history` is the `ProfileHistory` bean, inside `tenant.run`. It saves the change as a new version of the profile, which A 9.2 requires. A new section needs only a `Section` in `Sections` and a class in `SectionController`.
+5. Add a "wrong user" test, as in `AccountTests`, `ProfileTests` and `ProfileIsolationTests`.
 
 ### Change the database
 

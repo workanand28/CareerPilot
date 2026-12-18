@@ -8,9 +8,9 @@ import java.util.UUID;
  * The candidate's profile, as the API answers it. Only the candidate's own facts: one profile per workspace.
  *
  * @param experienceMonths months of employment, never of personal projects (amendment, section 9.2). The
- *     experience section will set it. It cannot be typed here.
+ *     confirmed jobs set it (see {@link ProfileHistory}). It cannot be typed.
  * @param eligibility {@code null} until the candidate answers {@code PUT /candidate/eligibility}
- * @param version the number in {@code profile_version}. A new profile has 1
+ * @param version the number in {@code profile_version}. A new profile has 1, and each change adds one
  * @param confirmedAt when the candidate confirmed the facts read from a resume, or {@code null}
  */
 record Profile(

@@ -179,14 +179,14 @@ Read first: A 5.3, A 8 and A 9, B 7.2. Use only made-up resumes.
 - [x] **Build the profile endpoints**
   - [x] Create, read and update `/candidate/profile`
   - [x] Update `/candidate/eligibility`: work permission, sponsorship, relocation
-- [ ] **Build the sections**
-  - [ ] Skills and projects
-  - [ ] Experience, education and certifications
-- [ ] **Keep the history**
-  - [ ] Raise `profile_version` on every change
-  - [ ] Save a copy in `candidate_profile_versions` in the same transaction
-- [ ] **Test it**
-  - [ ] User B cannot read or edit user A's profile
+- [x] **Build the sections**
+  - [x] Skills and projects
+  - [x] Experience, education and certifications
+- [x] **Keep the history**
+  - [x] Raise `profile_version` on every change
+  - [x] Save a copy in `candidate_profile_versions` in the same transaction
+- [x] **Test it**
+  - [x] User B cannot read or edit user A's profile
 
 **Done when:** all sections can be saved and read back, and each change adds one version.
 

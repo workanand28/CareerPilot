@@ -8,20 +8,20 @@ What is built, how it was tested, and what is still open. Newest day first.
 
 ## Status on 18 December 2026
 
-**Now:** Day 8 of 70 is under way. The backend saves the candidate's profile and eligibility answers (`/candidate/profile` and `/candidate/eligibility`), each for the signed-in user only. The profile's sections and its history come next. Week 1 is done, and its code has the tag `week-1`. Five small steps in the Supabase and Clerk dashboards are still open (Day 7).
+**Now:** Day 8 of 70 is done. The backend saves the candidate's whole profile: the details, the eligibility answers, and the skills, projects, jobs, education and certifications, each for the signed-in user only. Every change adds a version of the profile, with a copy of all of it. Week 1 has the tag `week-1`. Five small steps in the Supabase and Clerk dashboards are still open (Day 7).
 
 | Part | State | Where |
 |---|---|---|
 | Design | Ready. A 14 lists the open decisions | `docs/spec` |
 | Database schema | Revision 3, 48 tables in six Flyway migrations. They run on Supabase (PostgreSQL 17.12) | `docs/spec/sql`, `services/backend/src/main/resources/db/migration` |
 | Schema tests | 171 passed, 0 failed | `docs/spec/sql/schema-check` |
-| Backend | Accepts Clerk sign-ins, gets the email of each new user from Clerk's API, creates their workspace, and answers `/me` and `/workspaces/current`. Saves the candidate's profile and eligibility answers. Tests prove that users cannot see each other's data. 307 tests passed | `services/backend` |
+| Backend | Accepts Clerk sign-ins, gets the email of each new user from Clerk's API, creates their workspace, and answers `/me` and `/workspaces/current`. Saves the candidate's profile, eligibility answers and five sections, with a new version of the profile on every change. Tests prove that users cannot see each other's data. 405 tests passed | `services/backend` |
 | Website | Landing page, sign-up, sign-in, sign-out and a dashboard with the email and plan. 8 browser tests passed, one of them with two accounts that try to open each other's data | `apps/web` |
 | Sign-in (Clerk) | Development application with email verification. The live one comes on Day 64 | Clerk dashboard, `apps/web/.env.local`, `services/backend/.env` |
 | CI | GitHub Actions on every push and pull request: the backend's build and tests, the schema tests, and the website's lint, type check and build. All pass on GitHub | `.github/workflows/checks.yml`, the Actions tab on GitHub |
 | GitHub | Pushed up to Week 1, with the tag `week-1`. Day 8 is not pushed yet. The repository is public | [workanand28/CareerPilot](https://github.com/workanand28/CareerPilot) |
 
-**Next:** the rest of Day 8: the sections of the profile (skills, projects, experience, education and certifications), and a new version of the profile on every change.
+**Next:** Day 9, the profile pages: an onboarding step for each part of the profile, honest forms, and a page to view and edit everything.
 
 ---
 
@@ -29,7 +29,7 @@ What is built, how it was tested, and what is still open. Newest day first.
 
 <!-- Paste new entries directly below this line. -->
 
-### Day 8: Profile backend (18 December 2026, in progress)
+### Day 8: Profile backend (18 December 2026)
 
 **Done**
 
@@ -41,41 +41,81 @@ What is built, how it was tested, and what is still open. Newest day first.
   - [x] The workspace always comes from the sign-in token (A 3). Ids in the headers, the address or the body are ignored. So are the fields that the candidate cannot type: `experienceMonths`, `version`, `confirmedAt` and the dates
   - [x] Text is tidied before it is saved: spaces at the ends are removed, an empty field becomes "not given", country codes become capitals, and a repeated country or city is kept once
   - [x] Wrong input gets `INVALID_REQUEST` (400) with the field, such as `relocation.cities[0]`, and changes nothing. New checks `@CountryCode` and `@TimeZoneId` in `common/validation`, and `ApiException.invalidField` for a rule that needs two fields
-- [x] **"Wrong user" test for these endpoints** (part of "Test it"): Ben sends Anna's ids in the headers, in the address and in the body. Ben cannot read or change Anna's profile, and Ben's own `POST` creates a new profile for Ben only. Anna's profile is the same afterwards, in the answers and in the database
+- [x] **Build the sections**, each with the same four endpoints: `GET` and `POST /api/v1/candidate/<section>`, and `PUT` and `DELETE /api/v1/candidate/<section>/{id}`
+  - [x] Skills (`/skills`) and projects (`/projects`)
+  - [x] Experience (`/experiences`), education (`/education`) and certifications (`/certifications`)
+  - [x] `POST` answers 201 with the new row, `PUT` replaces the row, and `DELETE` answers 204. An id that is not in the candidate's profile gets `PROFILE_ITEM_NOT_FOUND` (404). Before the profile exists, every address gets `PROFILE_NOT_FOUND` (404)
+  - [x] What the candidate types is saved with `origin = USER` and `fact_status = CONFIRMED`. A fact read from a resume stays `EXTRACTED` until the candidate changes it. Then it is `CONFIRMED` and keeps `origin = RESUME`
+  - [x] Checks: an end date is not before its start date (new check `@DatesInOrder`), a project's address starts with `http://` or `https://`, the employment type is one of the five in the schema, a certification is not dated in the future, and a skill's years have at most one decimal
+  - [x] A skill is saved once: "Java" and "java" are the same skill. A second one gets `SKILL_EXISTS` (409)
+  - [x] Each section has a limit: 100 skills, 30 projects, 30 jobs, 20 schools and degrees, and 30 certifications. One more gets `SECTION_FULL` (409)
+  - [x] `experienceMonths` is counted from the confirmed jobs: once where jobs overlap, until today for a job with no end date, in whole months. Projects never count (A 9.2)
+  - [x] One generic `SectionService` and `SectionController` serve all five. Each section is described once in `Sections`: its table, columns, sort order and limit
+- [x] **Keep the history** in `ProfileHistory`
+  - [x] A new profile is version 1. Every change to the details, the eligibility answers or a section raises `profile_version` by one and sets `updated_at`
+  - [x] In the same transaction, a copy of the whole profile and its five sections is saved in `candidate_profile_versions`, with the user who made the change
+  - [x] A save that changes nothing, such as a second click on "Save", adds no version. A refused change adds none either
+  - [x] Each change locks the profile row, so changes that arrive together get one version each, with no gaps
+- [x] **Test it** in `ProfileIsolationTests`. Anna has a profile with a row in every section. Ben sends Anna's ids in the headers, the address and the body
+  - [x] Without a profile, Ben gets `PROFILE_NOT_FOUND` at every address
+  - [x] With a profile, Ben's lists hold only Ben's rows, Anna's rows get `PROFILE_ITEM_NOT_FOUND`, and what Ben adds goes into Ben's profile
+  - [x] Afterwards Anna's profile, sections, versions and last copy are as they were, and Ben's changes are only in Ben's history
+  - [x] `ProfileTests` already proves the same for the details and the eligibility answers
 
 **Tested**
 
-- `ProfileTests`: 40 passed (`mvn -o -Dtest=ProfileTests test`).
-- The whole backend (`mvn -o verify`): 307 passed, the 267 from before and the 40 new. `SignInTests` reads the list of endpoints from Spring, so it also refuses wrong tokens at the four new ones.
-- Break-it check: the code was broken in five ways, one at a time, and the tests caught each one.
+- `ProfileTests` 40, `ProfileHistoryTests` 7, `SectionTests` 88 and `ProfileIsolationTests` 3: all passed.
+- The whole backend (`mvn -o verify`): 405 passed, the 267 from Week 1 and 138 new. `SignInTests` finds the 20 new section addresses by itself and refuses wrong tokens there.
+- Break-it check, part 1, the profile endpoints: the code was broken in five ways, one at a time, and the tests caught each one.
   - Without `ON CONFLICT`: `aSecondProfileIsRefused` and `manyCreatesAtOnceMakeOneProfile` failed
   - `updated_at` not set by an update: `anUpdateReplacesTheDetails` failed
   - Cities allowed when the candidate will not move: `wrongAnswersAreRefusedAndChangeNothing` failed
   - The workspace taken from `?workspaceId=` in the address: `aUserCannotReadOrChangeTheProfileOfAnotherUser` failed
   - The city not tidied: `whatTheCandidateTypedIsTidied` failed
+- Break-it check, part 2, the history and the sections: eleven breaks, each caught.
+  - The profile not locked during a change: `theSameSkillAddedManyTimesAtOnceIsSavedOnce` failed
+  - A version for every save, even one with no change: 7 tests failed
+  - No version 1 for a new profile: 15 tests failed
+  - Extracted jobs counted in `experienceMonths`: `aFactFromAResumeIsConfirmedWhenTheCandidateChangesIt` failed
+  - `experienceMonths` not counted: 3 tests failed
+  - The last day of each job left out: 2 tests failed
+  - The sections left out of the copy: 44 tests failed
+  - The duplicate check for skills not ignoring case: `aSkillIsSavedOnce` failed
+  - A change that does not confirm a fact from a resume: `aFactFromAResumeIsConfirmedWhenTheCandidateChangesIt` failed
+  - One row over the limit allowed: `aSectionIsFullAtItsLimit` failed
+  - The date error without its field: `wrongInputIsRefusedAndChangesNothing` failed
+- Break-it check, part 3, the "wrong user" test. A leak needs the backend and the database broken at once, because each alone keeps Anna's rows safe.
+  - The workspace taken from the header `X-Workspace-Id`: all 3 tests failed
+  - No row-level security on `candidate_skills`, and the list not limited to the profile: caught
+  - No row-level security on `candidate_skills`, and a change not limited to the profile: caught
+  - The list not limited to the profile, with row-level security still on: the test passed, because the database still hid Anna's rows. This is the second layer doing its job
 - The schema tests were not run again: no SQL changed today.
 
 **Good to know**
 
-- `PUT /candidate/profile` replaces all the details: a field that is left out is saved as "not given". The website must send the whole form.
-- `experienceMonths` counts months of employment only, never personal projects (A 9.2). The experience section will set it. It cannot be typed.
+- Every change to the profile or a section must go through `ProfileHistory.change`, inside `tenant.run`. It locks the profile, makes the change, counts the months and saves the copy. A change made around it has no version, which A 9.2 forbids.
+- `PUT` replaces everything, for the details and for a section's row: a field that is left out is saved as "not given". The website must send the whole form.
+- `updated_at` has no trigger in the database. `ProfileHistory` sets it with each new version, so it changes only when a fact changes.
+- A copy holds the database's rows, with their column names, not the API's answers. So it keeps every column, `origin` and `fact_status` included.
+- Saving the same eligibility answers again adds a version, because `confirmedAt` is the time of the last save.
+- `experienceMonths` counts only confirmed jobs, because matching uses confirmed facts only (A 9.1). All five employment types count, internships included. For a job with no end date, the number is counted at each change of the profile, so it can be behind until the next change.
 - `eligibility` is `null` until the candidate answers. An empty list of countries is an answer too. `relocation.cities` must be empty when `willing` is false. When `willing` is true, an empty list means any city.
-- No trigger in the database sets `updated_at`. Every `UPDATE` must set `updated_at = now()`.
+- Dates are whole dates, such as `2024-01-31`. When a resume gives only a month, the website can send the first day of it.
+- `proficiency` is free text of up to 50 characters, because neither design document lists levels.
+- The lists are sorted: skills by name; projects and jobs with current ones first, then newest first; education by graduation year; certifications newest first.
 - A `MEMBER` of the workspace can change the profile, as the `OWNER` can. Today every workspace has only its owner.
-- Creating uses `INSERT ... ON CONFLICT (workspace_id) DO NOTHING`, so two requests at once cannot make two profiles or end in an error 500.
 
 **Still open**
 
-- [ ] Build the sections: skills and projects; experience, education and certifications (Day 8)
-- [ ] Keep the history (Day 8). Until then, a change does not raise `profile_version` or save a copy, which A 9.2 requires. It must be done before the website uses these endpoints (Day 9)
-- [ ] Test it (Day 8): done for these endpoints. Each section needs its own "wrong user" test
+- [ ] `GET /candidate/profile/versions` (A 10) has no day in plan.md. Add it when a page needs the history
+- [ ] Decide whether internships count towards `experienceMonths`. Today every type of job counts, and neither design document says otherwise
 
 **Rules check**
 
-- [x] Finished and tested before the next task
-- [x] No password, key or real resume in Git: the tests use a made-up person, Anna Example, with an `example.com` email
-- [x] Every new table, page and endpoint has a "wrong user" test: `aUserCannotReadOrChangeTheProfileOfAnotherUser`
-- [ ] Code and amendment agree: not yet. A 9.2 asks for a new version on every change. That is the task "Keep the history", later on Day 8
+- [x] Finished and tested before the next task. The history came before the sections, so each section saved versions from its first line. Each task has its own commit
+- [x] No password, key or real resume in Git: the tests use made-up people and companies, with `example.com` addresses
+- [x] Every new table, page and endpoint has a "wrong user" test: `ProfileTests` for the details and eligibility, `ProfileIsolationTests` for the sections and the history
+- [x] Code and amendment agree: every change adds a version (A 9.2), months count jobs only (A 9.2), and the workspace comes from the token (A 3)
 - [x] Work committed
 
 ### Day 7: Week 1 check (18 December 2026)
