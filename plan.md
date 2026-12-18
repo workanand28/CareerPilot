@@ -153,9 +153,9 @@ Read first: A 2 and A 3, B 4 and B 11.
   - [x] With no tenant context, no rows come back
   - [x] A reused database connection does not keep the last user's context
   - [x] An expired or fake token is refused
-- [ ] **Run checks on every push** with GitHub Actions
-  - [ ] Backend build and tests, plus the schema tests
-  - [ ] Website lint, type check and build
+- [x] **Run checks on every push** with GitHub Actions
+  - [x] Backend build and tests, plus the schema tests
+  - [x] Website lint, type check and build
 
 **Done when:** every test passes on GitHub, not only on your computer.
 

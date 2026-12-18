@@ -8,7 +8,7 @@ It is in early development. You can sign up, sign in and see your account, but t
 
 ## What works today
 
-Day 5 of 70 is done (15 December 2026).
+Day 6 of 70 is done (18 December 2026).
 
 | Part | Works now | Next |
 |---|---|---|

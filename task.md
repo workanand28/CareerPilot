@@ -8,7 +8,7 @@ What is built, how it was tested, and what is still open. Newest day first.
 
 ## Status on 18 December 2026
 
-**Now:** Day 5 of 70 is done, and most of Day 6 is done: tests prove that users cannot read or change each other's data, and that bad tokens are refused. A new user can sign up with the Supabase database and sees their own email and plan on the dashboard. The backend gets the email of a new user from Clerk's API, so no setting in the Clerk dashboard is needed. Three small steps of Day 3 are open, and two-step login of Day 1.
+**Now:** Day 6 of 70 is done: tests prove that users cannot read or change each other's data and that bad tokens are refused, and GitHub runs all checks on every push. A new user can sign up with the Supabase database and sees their own email and plan on the dashboard. The backend gets the email of a new user from Clerk's API, so no setting in the Clerk dashboard is needed. Three small steps of Day 3 are open, and two-step login of Day 1.
 
 | Part | State | Where |
 |---|---|---|
@@ -18,10 +18,10 @@ What is built, how it was tested, and what is still open. Newest day first.
 | Backend | Accepts Clerk sign-ins, gets the email of each new user from Clerk's API, creates their workspace, and answers `/me` and `/workspaces/current`. Tests prove that users cannot see each other's data. 267 tests passed | `services/backend` |
 | Website | Landing page, sign-up, sign-in, sign-out and a dashboard with the email and plan. 7 browser tests passed | `apps/web` |
 | Sign-in (Clerk) | Development application with email verification. The live one comes on Day 64 | Clerk dashboard, `apps/web/.env.local`, `services/backend/.env` |
-| CI | Not started (Day 6) | |
+| CI | GitHub Actions on every push and pull request: the backend's build and tests, the schema tests, and the website's lint, type check and build. All pass on GitHub | `.github/workflows/checks.yml`, the Actions tab on GitHub |
 | GitHub | Pushed. The repository is public | [workanand28/CareerPilot](https://github.com/workanand28/CareerPilot) |
 
-**Next:** the rest of Day 6: the checks on every push with GitHub Actions.
+**Next:** Day 7, the Week 1 check: two test accounts try to open each other's data, then the tag `week-1`.
 
 ---
 
@@ -29,7 +29,7 @@ What is built, how it was tested, and what is still open. Newest day first.
 
 <!-- Paste new entries directly below this line. -->
 
-### Day 6: Prove that users are isolated (18 December 2026, in progress)
+### Day 6: Prove that users are isolated (18 December 2026)
 
 **Done**
 
@@ -48,6 +48,11 @@ What is built, how it was tested, and what is still open. Newest day first.
   - [x] A refused token creates no account and does not ask Clerk
   - [x] A good token counts only in the `Authorization` header: not in the address, not in Clerk's cookie `__session`, not as `Basic`
 - [x] **Fixed in `ClerkTokenValidator`:** a token without an expiry was accepted, a token without a user got 500, and a token with a blank user was accepted and created an account for the user " ". Now all three get 401. Clerk sets both claims, so a real token was never affected
+- [x] **Checks on GitHub** in `.github/workflows/checks.yml`, on every push and pull request
+  - [x] Backend build and tests with Java 21, and the schema tests. Both use the backend's Maven wrapper
+  - [x] Website: install, lint, type check and build, with the Node.js version in `.node-version`
+  - [x] No secrets are needed. The jobs can only read the repository, and each action is pinned to the commit of its release
+  - [x] The run's page shows how many tests ran. The check fails if no backend test ran, or if no schema test passed
 
 **Tested**
 
@@ -62,6 +67,9 @@ What is built, how it was tested, and what is still open. Newest day first.
   - `job_imports` checked only on reading: Ben's copy of Anna's row passed the row rules and was stopped only by the duplicate key.
   - `TenantTransaction` with `set_config(..., false)`: the reused connection still had Anna's workspace and user, and showed her profile.
 - Before the fix, the new tokens without an expiry and with a blank user were accepted (200), and the one without a user got 500.
+- Before the push, a fresh copy of the repository, without any `.env` file, ran the same commands as GitHub. All passed: 267 backend tests, `passed=171 failed=0`, and the website's lint, type check and build.
+- [First run on GitHub](https://github.com/workanand28/CareerPilot/actions/runs/50279273585): all three checks passed on Ubuntu 24.04. Backend 35 seconds, schema tests 16 seconds, website 44 seconds.
+- The new step that counts the tests: 267 with the backend's reports, and a failure with no reports or with `failed=1`.
 
 **Good to know**
 
@@ -70,10 +78,14 @@ What is built, how it was tested, and what is still open. Newest day first.
 - A new table with user data: add `workspace_id` and its row rules, then add rows for it to `SEED` in `IsolationTests`. The seed writes as the administrator of the test server, without triggers, because the business rules are the schema tests' job.
 - Ben cannot add a submission attempt to Anna's application, but the refusal comes from the trigger of `application_attempts` ("submission blocked", `CPS03`), before the row rules. The test accepts this one exception.
 - The database logs each refusal as `ERROR` during the tests. That is expected.
+- GitHub runs the tests on Linux with Java 21. This computer uses Windows with Java 26. A problem with only one of them shows up only there.
+- The browser tests do not run on GitHub. They need the Clerk keys as GitHub secrets, a browser, and they create users in the Clerk development application. Add them later if wanted.
+- `npm ci` warns that `eslint-plugin-import` (from `eslint-config-next`) expects ESLint 9. The install works. It goes away when `eslint-config-next` updates it.
+- To update a pinned action, see the comment at the top of `checks.yml`.
 
 **Still open**
 
-- [ ] Checks on every push with GitHub Actions: backend build and tests, the schema tests, and the website's lint, type check and build
+- Nothing from Day 6.
 
 **Rules check**
 

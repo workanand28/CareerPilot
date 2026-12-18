@@ -39,6 +39,22 @@ jobs:
           cache-dependency-path: services/backend/pom.xml
       - name: Build and run all tests
         run: ./mvnw --batch-mode --no-transfer-progress verify
+      # Shows the numbers on the run's page, also after a failure. Fails if no test ran at all.
+      - name: Count the tests
+        if: ${{ !cancelled() }}
+        shell: python3 {0}
+        run: |
+          import glob, sys
+          import xml.etree.ElementTree as ElementTree
+          totals = {"tests": 0, "failures": 0, "errors": 0, "skipped": 0}
+          for report in glob.glob("target/surefire-reports/TEST-*.xml"):
+              suite = ElementTree.parse(report).getroot()
+              for name in totals:
+                  totals[name] += int(suite.get(name, 0))
+          print("::notice title=Backend tests::{tests} ran, {failures} failed, {errors} with errors, {skipped} skipped".format(**totals))
+          if totals["tests"] == 0:
+              print("::error title=Backend tests::No test ran")
+              sys.exit(1)
 
   schema:
     name: Schema tests
@@ -58,8 +74,13 @@ jobs:
           cache: maven
           cache-dependency-path: docs/spec/sql/schema-check/pom.xml
       # The backend's Maven wrapper, so both use the same Maven. The harness exits with 1 if any check fails.
+      # The last line shows the numbers on the run's page, and fails if none passed.
       - name: Run the schema tests
-        run: ../../../../services/backend/mvnw --batch-mode --no-transfer-progress exec:exec
+        shell: bash
+        run: |
+          ../../../../services/backend/mvnw --batch-mode --no-transfer-progress exec:exec | tee schema-tests.log
+          result=$(grep -E '^passed=[1-9][0-9]* failed=0$' schema-tests.log)
+          echo "::notice title=Schema tests::$result"
 
   website:
     name: Website lint, type check and build
