@@ -15,6 +15,8 @@ public enum ErrorCode {
     ACCOUNT_NOT_ACTIVE(HttpStatus.FORBIDDEN, "This account is not active."),
     NOT_FOUND(HttpStatus.NOT_FOUND, "We could not find this."),
     METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "This address does not support that method."),
+    PROFILE_NOT_FOUND(HttpStatus.NOT_FOUND, "You have not created your profile yet."),
+    PROFILE_EXISTS(HttpStatus.CONFLICT, "You already have a profile. Change it instead of creating another one."),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong on our side. Try again later."),
     SERVICE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "This service is not available right now. Try again in a minute.");
 

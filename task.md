@@ -8,26 +8,75 @@ What is built, how it was tested, and what is still open. Newest day first.
 
 ## Status on 18 December 2026
 
-**Now:** Week 1 is done (Day 7 of 70), and its code has the tag `week-1`. Two test accounts cannot see or change each other's data: a browser test tries it in both directions, with a temporary database and with Supabase. A new user can sign up and sees their own email and plan on the dashboard, and GitHub runs all checks on every push. The README takes a new person from `git clone` to the dashboard. Five small steps in the Supabase and Clerk dashboards are open (Day 7).
+**Now:** Day 8 of 70 is under way. The backend saves the candidate's profile and eligibility answers (`/candidate/profile` and `/candidate/eligibility`), each for the signed-in user only. The profile's sections and its history come next. Week 1 is done, and its code has the tag `week-1`. Five small steps in the Supabase and Clerk dashboards are still open (Day 7).
 
 | Part | State | Where |
 |---|---|---|
 | Design | Ready. A 14 lists the open decisions | `docs/spec` |
 | Database schema | Revision 3, 48 tables in six Flyway migrations. They run on Supabase (PostgreSQL 17.12) | `docs/spec/sql`, `services/backend/src/main/resources/db/migration` |
 | Schema tests | 171 passed, 0 failed | `docs/spec/sql/schema-check` |
-| Backend | Accepts Clerk sign-ins, gets the email of each new user from Clerk's API, creates their workspace, and answers `/me` and `/workspaces/current`. Tests prove that users cannot see each other's data. 267 tests passed | `services/backend` |
+| Backend | Accepts Clerk sign-ins, gets the email of each new user from Clerk's API, creates their workspace, and answers `/me` and `/workspaces/current`. Saves the candidate's profile and eligibility answers. Tests prove that users cannot see each other's data. 307 tests passed | `services/backend` |
 | Website | Landing page, sign-up, sign-in, sign-out and a dashboard with the email and plan. 8 browser tests passed, one of them with two accounts that try to open each other's data | `apps/web` |
 | Sign-in (Clerk) | Development application with email verification. The live one comes on Day 64 | Clerk dashboard, `apps/web/.env.local`, `services/backend/.env` |
 | CI | GitHub Actions on every push and pull request: the backend's build and tests, the schema tests, and the website's lint, type check and build. All pass on GitHub | `.github/workflows/checks.yml`, the Actions tab on GitHub |
-| GitHub | Pushed, with the tag `week-1`. The repository is public | [workanand28/CareerPilot](https://github.com/workanand28/CareerPilot) |
+| GitHub | Pushed up to Week 1, with the tag `week-1`. Day 8 is not pushed yet. The repository is public | [workanand28/CareerPilot](https://github.com/workanand28/CareerPilot) |
 
-**Next:** Day 8, the profile backend: the endpoints for `/candidate/profile` and `/candidate/eligibility`, the sections of the profile, and a new version of the profile on every change.
+**Next:** the rest of Day 8: the sections of the profile (skills, projects, experience, education and certifications), and a new version of the profile on every change.
 
 ---
 
 ## Log
 
 <!-- Paste new entries directly below this line. -->
+
+### Day 8: Profile backend (18 December 2026, in progress)
+
+**Done**
+
+- [x] **Build the profile endpoints** in `services/backend/src/main/java/com/careerpilot/candidate`
+  - [x] `GET /api/v1/candidate/profile`: the candidate's own profile, or `PROFILE_NOT_FOUND` (404) before it is created
+  - [x] `POST /api/v1/candidate/profile`: creates it, with 201 and a `Location` header. Only `fullName` is needed. A second profile is refused with `PROFILE_EXISTS` (409), also when many requests arrive at once
+  - [x] `PUT /api/v1/candidate/profile`: replaces the details (name, contact email, phone, headline, summary, country and city). 404 before the profile exists
+  - [x] `PUT /api/v1/candidate/eligibility`: the countries where the candidate may work, whether they need a visa sponsor, whether and where they would move, and their time zones. It is saved in `candidate_profiles.work_authorization` in the shape of A 5.3, and the server sets `confirmedAt`. The answer is the whole profile
+  - [x] The workspace always comes from the sign-in token (A 3). Ids in the headers, the address or the body are ignored. So are the fields that the candidate cannot type: `experienceMonths`, `version`, `confirmedAt` and the dates
+  - [x] Text is tidied before it is saved: spaces at the ends are removed, an empty field becomes "not given", country codes become capitals, and a repeated country or city is kept once
+  - [x] Wrong input gets `INVALID_REQUEST` (400) with the field, such as `relocation.cities[0]`, and changes nothing. New checks `@CountryCode` and `@TimeZoneId` in `common/validation`, and `ApiException.invalidField` for a rule that needs two fields
+- [x] **"Wrong user" test for these endpoints** (part of "Test it"): Ben sends Anna's ids in the headers, in the address and in the body. Ben cannot read or change Anna's profile, and Ben's own `POST` creates a new profile for Ben only. Anna's profile is the same afterwards, in the answers and in the database
+
+**Tested**
+
+- `ProfileTests`: 40 passed (`mvn -o -Dtest=ProfileTests test`).
+- The whole backend (`mvn -o verify`): 307 passed, the 267 from before and the 40 new. `SignInTests` reads the list of endpoints from Spring, so it also refuses wrong tokens at the four new ones.
+- Break-it check: the code was broken in five ways, one at a time, and the tests caught each one.
+  - Without `ON CONFLICT`: `aSecondProfileIsRefused` and `manyCreatesAtOnceMakeOneProfile` failed
+  - `updated_at` not set by an update: `anUpdateReplacesTheDetails` failed
+  - Cities allowed when the candidate will not move: `wrongAnswersAreRefusedAndChangeNothing` failed
+  - The workspace taken from `?workspaceId=` in the address: `aUserCannotReadOrChangeTheProfileOfAnotherUser` failed
+  - The city not tidied: `whatTheCandidateTypedIsTidied` failed
+- The schema tests were not run again: no SQL changed today.
+
+**Good to know**
+
+- `PUT /candidate/profile` replaces all the details: a field that is left out is saved as "not given". The website must send the whole form.
+- `experienceMonths` counts months of employment only, never personal projects (A 9.2). The experience section will set it. It cannot be typed.
+- `eligibility` is `null` until the candidate answers. An empty list of countries is an answer too. `relocation.cities` must be empty when `willing` is false. When `willing` is true, an empty list means any city.
+- No trigger in the database sets `updated_at`. Every `UPDATE` must set `updated_at = now()`.
+- A `MEMBER` of the workspace can change the profile, as the `OWNER` can. Today every workspace has only its owner.
+- Creating uses `INSERT ... ON CONFLICT (workspace_id) DO NOTHING`, so two requests at once cannot make two profiles or end in an error 500.
+
+**Still open**
+
+- [ ] Build the sections: skills and projects; experience, education and certifications (Day 8)
+- [ ] Keep the history (Day 8). Until then, a change does not raise `profile_version` or save a copy, which A 9.2 requires. It must be done before the website uses these endpoints (Day 9)
+- [ ] Test it (Day 8): done for these endpoints. Each section needs its own "wrong user" test
+
+**Rules check**
+
+- [x] Finished and tested before the next task
+- [x] No password, key or real resume in Git: the tests use a made-up person, Anna Example, with an `example.com` email
+- [x] Every new table, page and endpoint has a "wrong user" test: `aUserCannotReadOrChangeTheProfileOfAnotherUser`
+- [ ] Code and amendment agree: not yet. A 9.2 asks for a new version on every change. That is the task "Keep the history", later on Day 8
+- [x] Work committed
 
 ### Day 7: Week 1 check (18 December 2026)
 

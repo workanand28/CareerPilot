@@ -176,9 +176,9 @@ Read first: A 5.3, A 8 and A 9, B 7.2. Use only made-up resumes.
 
 ### Day 8: Profile backend
 
-- [ ] **Build the profile endpoints**
-  - [ ] Create, read and update `/candidate/profile`
-  - [ ] Update `/candidate/eligibility`: work permission, sponsorship, relocation
+- [x] **Build the profile endpoints**
+  - [x] Create, read and update `/candidate/profile`
+  - [x] Update `/candidate/eligibility`: work permission, sponsorship, relocation
 - [ ] **Build the sections**
   - [ ] Skills and projects
   - [ ] Experience, education and certifications

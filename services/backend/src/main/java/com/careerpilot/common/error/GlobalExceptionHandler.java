@@ -29,7 +29,7 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler
     ResponseEntity<Object> handleApiException(ApiException ex, WebRequest request) {
         HttpStatusCode status = ex.code().status();
-        ApiError body = ApiError.of(ex.code(), status, ex.getMessage(), List.of());
+        ApiError body = ApiError.of(ex.code(), status, ex.getMessage(), ex.fieldErrors());
         return handleExceptionInternal(ex, body, new HttpHeaders(), status, request);
     }
 
