@@ -8,13 +8,17 @@ import com.careerpilot.BackendTest;
 import com.careerpilot.identity.CurrentUser;
 import com.careerpilot.identity.IdentityService;
 import com.careerpilot.identity.TenantTransaction;
+import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.UUID;
+import javax.xml.parsers.DocumentBuilderFactory;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -22,6 +26,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
 
 /** The database that the migrations build, seen through the application's own connection. */
 @BackendTest
@@ -65,6 +72,17 @@ class DatabaseTests {
         List<String> document = inspect("from_document", DatabaseDescription.SQL);
         assertThat(document).hasSizeGreaterThan(1000);
         assertThat(inspect("careerpilot", DatabaseDescription.SQL)).containsExactlyElementsOf(document);
+    }
+
+    /** So that the tests need no Docker, and test the same PostgreSQL as the schema tests. */
+    @Test
+    void theTestsUseTheSameEmbeddedPostgresAsTheSchemaTests() throws Exception {
+        Map<String, String> schemaTests = embeddedPostgres(Path.of("../../docs/spec/sql/schema-check/pom.xml"));
+        assertThat(schemaTests).containsKeys("embedded-postgres", "embedded-postgres-binaries-bom");
+        assertThat(embeddedPostgres(Path.of("pom.xml"))).as("the parts and versions in docs/spec/sql/schema-check/pom.xml")
+                .isEqualTo(schemaTests);
+        assertThat(schemaTests.get("embedded-postgres-binaries-bom")).as("the version of the running test server")
+                .startsWith(database.sql("SHOW server_version").query(String.class).single() + ".");
     }
 
     @Test
@@ -115,6 +133,30 @@ class DatabaseTests {
 
     private CurrentUser newUser(String name) {
         return identities.findActive("test_" + name + "_" + UUID.randomUUID(), name + "@example.com").orElseThrow();
+    }
+
+    /** Each embedded PostgreSQL part in a Maven file, with its version, or "" when a BOM chooses it. */
+    private static Map<String, String> embeddedPostgres(Path pom) throws Exception {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+        NodeList dependencies = factory.newDocumentBuilder().parse(pom.toFile()).getElementsByTagName("dependency");
+        Map<String, String> parts = new TreeMap<>();
+        for (int i = 0; i < dependencies.getLength(); i++) {
+            Element dependency = (Element) dependencies.item(i);
+            if (child(dependency, "groupId").startsWith("io.zonky.test")) {
+                parts.put(child(dependency, "artifactId"), child(dependency, "version"));
+            }
+        }
+        return parts;
+    }
+
+    private static String child(Element parent, String name) {
+        for (Node node = parent.getFirstChild(); node != null; node = node.getNextSibling()) {
+            if (node.getNodeName().equals(name)) {
+                return node.getTextContent().strip();
+            }
+        }
+        return "";
     }
 
     /** Reads as the administrator of the temporary server, who sees everything. */

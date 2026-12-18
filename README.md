@@ -122,6 +122,8 @@ mvn -q exec:exec
 
 The last line must be `passed=171 failed=0`. The first run takes longer, because Maven downloads PostgreSQL.
 
+The backend's tests use the same temporary PostgreSQL. To change its version, change it in `services/backend/pom.xml` and in `docs/spec/sql/schema-check/pom.xml`. A backend test fails until the two match.
+
 ## Documents
 
 - [plan.md](plan.md): what to build each day

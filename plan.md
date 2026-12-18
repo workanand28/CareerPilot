@@ -146,8 +146,8 @@ Read first: A 2 and A 3, B 4 and B 11.
 
 ### Day 6: Prove that users are isolated
 
-- [ ] **Set up database tests**
-  - [ ] Use the same embedded PostgreSQL as the schema tests, so Docker is not needed
+- [x] **Set up database tests**
+  - [x] Use the same embedded PostgreSQL as the schema tests, so Docker is not needed
 - [ ] **Write the isolation tests**
   - [ ] User A cannot read or change user B's data
   - [ ] With no tenant context, no rows come back

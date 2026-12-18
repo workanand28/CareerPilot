@@ -6,28 +6,61 @@ What is built, how it was tested, and what is still open. Newest day first.
 - For the next tasks, see [plan.md](plan.md).
 - For the design, see the [amendment](docs/spec/CareerPilot_v1.1_Amendment.md) ("A" below). For tables and columns, the [schema](docs/spec/sql/v1.1_reference_schema.sql) wins.
 
-## Status on 15 December 2026
+## Status on 18 December 2026
 
-**Now:** Day 5 of 70 is done. A new user can sign up with the Supabase database and sees their own email and plan on the dashboard. The backend gets the email of a new user from Clerk's API, so no setting in the Clerk dashboard is needed. Three small steps of Day 3 are open, and two-step login of Day 1.
+**Now:** Day 5 of 70 is done, and Day 6 has started: the database tests run on the same temporary PostgreSQL as the schema tests. A new user can sign up with the Supabase database and sees their own email and plan on the dashboard. The backend gets the email of a new user from Clerk's API, so no setting in the Clerk dashboard is needed. Three small steps of Day 3 are open, and two-step login of Day 1.
 
 | Part | State | Where |
 |---|---|---|
 | Design | Ready. A 14 lists the open decisions | `docs/spec` |
 | Database schema | Revision 3, 48 tables in six Flyway migrations. They run on Supabase (PostgreSQL 17.12) | `docs/spec/sql`, `services/backend/src/main/resources/db/migration` |
 | Schema tests | 171 passed, 0 failed | `docs/spec/sql/schema-check` |
-| Backend | Accepts Clerk sign-ins, gets the email of each new user from Clerk's API, creates their workspace, and answers `/me` and `/workspaces/current`. 106 tests passed | `services/backend` |
+| Backend | Accepts Clerk sign-ins, gets the email of each new user from Clerk's API, creates their workspace, and answers `/me` and `/workspaces/current`. 107 tests passed | `services/backend` |
 | Website | Landing page, sign-up, sign-in, sign-out and a dashboard with the email and plan. 7 browser tests passed | `apps/web` |
 | Sign-in (Clerk) | Development application with email verification. The live one comes on Day 64 | Clerk dashboard, `apps/web/.env.local`, `services/backend/.env` |
 | CI | Not started (Day 6) | |
 | GitHub | Pushed. The repository is public | [workanand28/CareerPilot](https://github.com/workanand28/CareerPilot) |
 
-**Next:** Day 6, prove that users are isolated.
+**Next:** the rest of Day 6: the isolation tests, and the checks on GitHub.
 
 ---
 
 ## Log
 
 <!-- Paste new entries directly below this line. -->
+
+### Day 6: Prove that users are isolated (18 December 2026, in progress)
+
+**Done**
+
+- [x] **Database tests** in `services/backend/src/test/java/com/careerpilot/database`
+  - [x] They have used a temporary PostgreSQL since Day 3 (`TestDatabase`): zonky `embedded-postgres` 2.1.0 with PostgreSQL 17.12.0, the same as the schema tests. Docker and a local PostgreSQL are not needed
+  - [x] New test `DatabaseTests.theTestsUseTheSameEmbeddedPostgresAsTheSchemaTests`: the PostgreSQL parts and versions in `services/backend/pom.xml` and `docs/spec/sql/schema-check/pom.xml` must be the same, and the running test server must be that version
+
+**Tested**
+
+- `mvn verify`: 107 passed, 0 failed (106 before, plus the new test).
+- Schema tests: `passed=171 failed=0`.
+- Broke it on purpose: with PostgreSQL 17.6.0 in the schema tests' `pom.xml`, the new test failed and named both versions.
+- Both builds bring the same PostgreSQL 17.12.0 programs for Windows, Linux (also Alpine) and macOS (Intel and Apple). Linux is what GitHub Actions needs.
+
+**Good to know**
+
+- To change the version of PostgreSQL for the tests, change both `pom.xml` files. The backend's test fails until they match.
+- The JDBC driver is not part of this check. The backend uses the one Spring Boot chooses (42.7.14), the schema tests 42.7.15.
+
+**Still open**
+
+- [ ] The isolation tests: user A cannot read or change user B's data, no tenant context means no rows, a reused connection keeps no context, and an expired or fake token is refused
+- [ ] Checks on every push with GitHub Actions: backend build and tests, the schema tests, and the website's lint, type check and build
+
+**Rules check**
+
+- [x] Finished and tested before the next task
+- [x] No password, key or real resume in Git
+- [x] Every new table, page and endpoint has a "wrong user" test: no new table, page or endpoint today
+- [x] Code and amendment agree
+- [x] Work committed
 
 ### Day 5: Connect the website to the backend (13 and 15 December 2026)
 
