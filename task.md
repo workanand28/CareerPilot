@@ -203,7 +203,7 @@ What is built, how it was tested, and what is still open. Newest day first.
 
 **Still open**
 
-- [ ] Check in the Supabase dashboard that `cp` is not an exposed schema
+- [ ] Check in the Supabase dashboard that `cp` is not an exposed schema. The list is only in the dashboard. On 18 December the database showed that `anon`, `authenticated` and `service_role` have no rights on `cp`, so it would show nothing even if it were exposed
 - [ ] Copy the passwords of `cp_app` and `cp_system` from `.env` to the password manager
 - [ ] Decide if the database moves from Tokyo to Mumbai
 - [ ] Use `sslmode=verify-full` with the Supabase certificate on the live service (Day 64). `require` encrypts the connection but does not check who answers
@@ -287,13 +287,13 @@ What is built, how it was tested, and what is still open. Newest day first.
 **Good to know**
 
 - The repository is public. The v1.0 blueprint ("B" in the plan) is confidential and must never be committed. Ask the project owner for it.
-- New terminals still start Node.js 23.3.0, because `fnm` is not in the PowerShell profile.
+- Since 18 December, the PowerShell profile (`Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1`) loads `fnm`. New terminals start Node.js 26.15.0, and switch to the version in `.node-version` when you enter the project. Without the profile, Windows starts Node.js 23.3.0 from `C:\Program Files\nodejs`.
 
 **Still open**
 
 - [x] **Accounts:** GitHub, Supabase and Clerk exist
 - [ ] **Two-step login** on all three
-- [ ] **Node.js 26 in new terminals**
+- [x] **Node.js 26 in new terminals** (18 December): `fnm` is in the PowerShell profile
 
 ### Before Day 1: Design, schema and plan (12 December 2026)
 
