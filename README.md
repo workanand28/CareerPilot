@@ -1,5 +1,7 @@
 # CareerPilot AI
 
+[![Checks](https://github.com/workanand28/CareerPilot/actions/workflows/checks.yml/badge.svg)](https://github.com/workanand28/CareerPilot/actions/workflows/checks.yml)
+
 CareerPilot AI helps people find jobs that fit their confirmed profile, prepare a truthful tailored resume for each one, and track their applications.
 
 It is in early development. You can sign up, sign in and see your account, but there are no job features yet.
@@ -13,7 +15,7 @@ Day 5 of 70 is done (15 December 2026).
 | Website | Landing page, sign-up with email verification, sign-in, sign-out and a dashboard that shows your email and plan | Profile pages (Day 9) |
 | Backend | Accepts sign-ins from the website, creates a workspace for each new user and answers `GET /api/v1/me` and `GET /api/v1/workspaces/current` | Profile endpoints (Day 8) |
 | Database | 48 tables on Supabase. Rules in the database keep each user's data apart, and tests check this for every table | |
-| Automatic checks on GitHub | Not started | Day 6 |
+| Automatic checks on GitHub | On every push: the backend's build and tests, the schema tests, and the website's lint, type check and build | |
 
 [task.md](task.md) has the details of each day, and [plan.md](plan.md) has all 70 days.
 
@@ -125,6 +127,20 @@ mvn -q exec:exec
 The last line must be `passed=171 failed=0`. The first run takes longer, because Maven downloads PostgreSQL.
 
 The backend's tests use the same temporary PostgreSQL. To change its version, change it in `services/backend/pom.xml` and in `docs/spec/sql/schema-check/pom.xml`. A backend test fails until the two match.
+
+### Checks on GitHub
+
+Every push and pull request runs three checks on GitHub, as set in `.github/workflows/checks.yml`:
+
+| Check | What it runs |
+|---|---|
+| Backend build and tests | `./mvnw verify` in `services/backend`, with Java 21 |
+| Schema tests | The schema tests above, with the backend's Maven wrapper |
+| Website lint, type check and build | `npm ci`, `npm run lint`, `npm run typecheck` and `npm run build` in `apps/web` |
+
+The results are on the repository's **Actions** tab, and next to each commit. They need no secrets, so they also run for a pull request from someone else's copy of the repository.
+
+The browser tests do not run on GitHub, because they need the keys of a Clerk application. Run them on your computer with `npm test`.
 
 ## Documents
 
