@@ -8,7 +8,7 @@ What is built, how it was tested, and what is still open. Newest day first.
 
 ## Status on 18 December 2026
 
-**Now:** Day 6 of 70 is done: tests prove that users cannot read or change each other's data and that bad tokens are refused, and GitHub runs all checks on every push. A new user can sign up with the Supabase database and sees their own email and plan on the dashboard. The backend gets the email of a new user from Clerk's API, so no setting in the Clerk dashboard is needed. Three small steps of Day 3 are open, and two-step login of Day 1.
+**Now:** Week 1 is done (Day 7 of 70), and its code has the tag `week-1`. Two test accounts cannot see or change each other's data: a browser test tries it in both directions, with a temporary database and with Supabase. A new user can sign up and sees their own email and plan on the dashboard, and GitHub runs all checks on every push. The README takes a new person from `git clone` to the dashboard. Five small steps in the Supabase and Clerk dashboards are open (Day 7).
 
 | Part | State | Where |
 |---|---|---|
@@ -16,18 +16,70 @@ What is built, how it was tested, and what is still open. Newest day first.
 | Database schema | Revision 3, 48 tables in six Flyway migrations. They run on Supabase (PostgreSQL 17.12) | `docs/spec/sql`, `services/backend/src/main/resources/db/migration` |
 | Schema tests | 171 passed, 0 failed | `docs/spec/sql/schema-check` |
 | Backend | Accepts Clerk sign-ins, gets the email of each new user from Clerk's API, creates their workspace, and answers `/me` and `/workspaces/current`. Tests prove that users cannot see each other's data. 267 tests passed | `services/backend` |
-| Website | Landing page, sign-up, sign-in, sign-out and a dashboard with the email and plan. 7 browser tests passed | `apps/web` |
+| Website | Landing page, sign-up, sign-in, sign-out and a dashboard with the email and plan. 8 browser tests passed, one of them with two accounts that try to open each other's data | `apps/web` |
 | Sign-in (Clerk) | Development application with email verification. The live one comes on Day 64 | Clerk dashboard, `apps/web/.env.local`, `services/backend/.env` |
 | CI | GitHub Actions on every push and pull request: the backend's build and tests, the schema tests, and the website's lint, type check and build. All pass on GitHub | `.github/workflows/checks.yml`, the Actions tab on GitHub |
-| GitHub | Pushed. The repository is public | [workanand28/CareerPilot](https://github.com/workanand28/CareerPilot) |
+| GitHub | Pushed, with the tag `week-1`. The repository is public | [workanand28/CareerPilot](https://github.com/workanand28/CareerPilot) |
 
-**Next:** Day 7, the Week 1 check: two test accounts try to open each other's data, then the tag `week-1`.
+**Next:** Day 8, the profile backend: the endpoints for `/candidate/profile` and `/candidate/eligibility`, the sections of the profile, and a new version of the profile on every change.
 
 ---
 
 ## Log
 
 <!-- Paste new entries directly below this line. -->
+
+### Day 7: Week 1 check (18 December 2026)
+
+**Done**
+
+- [x] **Two test accounts try to open each other's data** in `apps/web/tests/two-accounts.spec.ts`
+  - [x] Anna and Ben sign in, each in a browser of their own, and try it in both directions
+  - [x] 11 tries at the backend with the other account's ids: in the headers `X-User-Id` and `X-Workspace-Id`, in the address (`userId`, `workspaceId`, `id` and others), at `/users/{id}`, `/workspaces/{id}` and `/workspaces/{id}/members`, and with `PUT`, `PATCH` and `DELETE`. No answer holds the other account's email or ids, and an answer that succeeds holds the account's own data
+  - [x] The dashboard, opened with the other account's ids in its address, shows only the account's own email
+  - [x] Afterwards, the other account's data is the same as before
+- [x] **The same test against Supabase:** with `TEST_DATABASE=supabase`, the browser tests start the backend with the database in `services/backend/.env`. Without it, they still use a temporary database
+- [x] **Left from Days 1–6**
+  - [x] Two-step login is on for GitHub, Supabase and Clerk (Day 1, confirmed by the project owner)
+  - [x] The database stays in Tokyo (Day 3)
+  - [ ] Five steps need the project owner's accounts. See "Still open"
+- [x] **README** rewritten for a new person: what to install, a first run in eight steps from `git clone` to the dashboard, how to run each part and its tests, how to set up Supabase, and how to add a page, an endpoint or a table
+- [x] **Tag** `week-1` on the commit with this entry
+
+**Tested**
+
+- Two-accounts test with the temporary database: 2 passed (the setup and the test) in 1.3 minutes.
+- The same test against Supabase, with `TEST_DATABASE=supabase`: 2 passed in 2.4 minutes.
+- All browser tests: 8 passed.
+- The website's lint and type check: no errors.
+- The first run failed in the test, not in the backend. The page's HTML held the other account's ids, because Next.js copies the page's address into the page data, and the test had typed those ids into the address. All 11 tries at the backend had passed. Now the test looks for the email in the whole HTML, and for the ids in the text that the page shows.
+- The second run failed with "Clerk gave no token": Clerk was still loading in the new page. The test now waits for Clerk before it asks for a token.
+- Each direction first reads the account's own data and checks that its ids are there. So the check would see the other account's data if an answer held it.
+- A second reader checked the README against the code: the commands, the settings and the file names. One sentence about the database test was corrected.
+
+**Good to know**
+
+- Next.js copies the page's address into the HTML. A test that types another account's id into the address finds that id in the HTML, even when the page shows nothing of that account. Look for ids in the text that the page shows.
+- In a browser test, wait for `clerk.loaded` on a new page before reading a token.
+- `TEST_DATABASE=supabase` saves Anna and Ben, with their workspaces, in the Supabase database. They are made-up users, as in Clerk. Use it only to check the real setup.
+- The backend has no `/users/{id}` or `/workspaces/{id}` yet, so it refuses those tries. If such endpoints come, this test already tries them with the other account's id.
+
+**Still open**
+
+- [ ] Check in the Supabase dashboard that `cp` is not an exposed schema (Day 3)
+- [ ] Copy the passwords of `cp_app` and `cp_system` from `.env` to the password manager (Day 3)
+- [ ] Sign up once with a real email address (Day 4)
+- [ ] Try sign-in with Google, LinkedIn and X, or turn off the ones you do not want (Day 4)
+- [ ] Delete the made-up user `careerpilot-day4+clerk_test@example.com` in the Clerk dashboard when you no longer need it (Day 4)
+- [ ] Optional: run the browser tests on GitHub too. They need the Clerk keys as GitHub secrets (Day 6)
+
+**Rules check**
+
+- [ ] Finished and tested before the next task: all code is. The five steps above need the project owner's accounts. None of them blocks Week 2
+- [x] No password, key or real resume in Git
+- [x] Every new table, page and endpoint has a "wrong user" test: no new table, page or endpoint today. The new test is itself a "wrong user" test
+- [x] Code and amendment agree
+- [x] Work committed, and tagged `week-1`
 
 ### Day 6: Prove that users are isolated (18 December 2026)
 
@@ -271,13 +323,13 @@ What is built, how it was tested, and what is still open. Newest day first.
 
 - [ ] Check in the Supabase dashboard that `cp` is not an exposed schema. The list is only in the dashboard. On 18 December the database showed that `anon`, `authenticated` and `service_role` have no rights on `cp`, so it would show nothing even if it were exposed
 - [ ] Copy the passwords of `cp_app` and `cp_system` from `.env` to the password manager
-- [ ] Decide if the database moves from Tokyo to Mumbai
+- [x] Decide if the database moves from Tokyo to Mumbai: it stays in Tokyo (decided on 18 December)
 - [ ] Use `sslmode=verify-full` with the Supabase certificate on the live service (Day 64). `require` encrypts the connection but does not check who answers
 - [ ] Turn Flyway off in the live service with `SPRING_FLYWAY_ENABLED=false`, so that only the pipeline knows the `postgres` password (Day 64)
 
 **Rules check**
 
-- [ ] Finished and tested before the next task: three small steps above are open
+- [ ] Finished and tested before the next task: two small steps above are open
 - [x] No password, key or real resume in Git
 - [x] Every new table, page and endpoint has a "wrong user" test
 - [x] Code and amendment agree
@@ -321,13 +373,13 @@ What is built, how it was tested, and what is still open. Newest day first.
 
 **Rules check**
 
-- [ ] Finished and tested before the next task: Day 2 is, but Day 1 still waits for the accounts
+- [x] Finished and tested before the next task. Day 1 waited for two-step login on the accounts until 18 December
 - [x] No password, key or real resume in Git
 - [x] Every new table, page and endpoint has a "wrong user" test: none needed, because health holds no user data
 - [x] Code and amendment agree
 - [x] Work committed
 
-### Day 1: Set up the project (12 December 2026, in progress)
+### Day 1: Set up the project (12 December 2026, finished on 18 December)
 
 **Done**
 
@@ -358,7 +410,7 @@ What is built, how it was tested, and what is still open. Newest day first.
 **Still open**
 
 - [x] **Accounts:** GitHub, Supabase and Clerk exist
-- [ ] **Two-step login** on all three
+- [x] **Two-step login** on all three (confirmed on 18 December)
 - [x] **Node.js 26 in new terminals** (18 December): `fnm` is in the PowerShell profile
 
 ### Before Day 1: Design, schema and plan (12 December 2026)

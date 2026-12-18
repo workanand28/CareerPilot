@@ -8,7 +8,7 @@ It is in early development. You can sign up, sign in and see your account, but t
 
 ## What works today
 
-Day 6 of 70 is done (18 December 2026).
+Week 1 of 10 is done (18 December 2026). Its code has the Git tag `week-1`.
 
 | Part | Works now | Next |
 |---|---|---|
@@ -31,14 +31,37 @@ Day 6 of 70 is done (18 December 2026).
 ## What you need
 
 - JDK 21 or newer
-- Maven 3.9 or newer
-- Node.js 26 LTS. The exact version is in `.node-version`
+- Maven 3.9 or newer. Without Maven, use the Maven wrapper in `services/backend`: write `./mvnw` (macOS, Linux, Git Bash) or `.\mvnw.cmd` (PowerShell) where this page says `mvn`. Only the browser tests need a real `mvn`, because they start the backend with it
+- Node.js 26 LTS. The exact version is in `.node-version`. `fnm use` reads that file; with nvm, run `nvm install 26`
 - Git
-- A free [Clerk](https://clerk.com) account for the website. It handles sign-up and sign-in
+- A free [Clerk](https://clerk.com) account. It handles sign-up and sign-in
 - A free [Supabase](https://supabase.com) account, only if you want to keep the data of the backend
-- Microsoft Edge, only for the browser tests. Windows already has it
+- Microsoft Edge, only for the browser tests. Windows already has it. On macOS or Linux, install it, or run `npx playwright install msedge` in `apps/web`
 
-Docker and a local PostgreSQL are not needed.
+Docker and a local PostgreSQL are not needed. The temporary database that the tests use runs on Windows (x64), macOS (Intel and Apple) and Linux (x64), but not as the Linux user `root`.
+
+The website uses port 3000 and the backend port 8080. Both must be free: the backend accepts sign-ins only from http://localhost:3000.
+
+## First run
+
+This gets you from nothing to your own account on the dashboard, without Supabase. The commands start in the top folder of the repository, unless a step names another folder.
+
+1. Get the code:
+
+   ```shell
+   git clone https://github.com/workanand28/CareerPilot.git
+   cd CareerPilot
+   ```
+
+2. In the Clerk dashboard, create an application with **Email** as the way to sign in. Keep the email verification code on, and do not make a username or a phone number required. Its development keys start with `pk_test_` and `sk_test_`.
+3. In `apps/web`, copy `.env.example` to `.env.local`, for example with `cp .env.example .env.local` (in cmd: `copy`). Put in the two keys from the Clerk dashboard, **Configure > API keys**.
+4. In `services/backend`, copy `.env.example` to `.env`. Set `CLERK_ISSUER` to the **Frontend API URL** from the same Clerk page, such as `https://your-app.clerk.accounts.dev`, with no `/` at the end. Set `CLERK_SECRET_KEY` to the same secret key as in step 3. Leave the database lines as they are.
+5. In `apps/web`, install the packages with `npm ci`.
+6. In `services/backend`, start the backend with a temporary database: `mvn spring-boot:test-run@local`. The first start downloads a lot and takes a few minutes. It is ready when http://localhost:8080/actuator/health says `"status":"UP"`.
+7. In a second terminal, in `apps/web`, start the website with `npm run dev`.
+8. Open http://localhost:3000 and sign up. With an address like `name+clerk_test@example.com`, no email is sent and the code is always `424242` (development keys only). The dashboard shows your email and the Free plan.
+
+Press `Ctrl+C` in each terminal to stop. The temporary database, with your account, is gone when the backend stops. To keep the data, [set up a Supabase database](#set-up-a-supabase-database).
 
 ## How to run it
 
@@ -46,29 +69,24 @@ The dashboard needs both the website and the backend. Start each one in its own 
 
 ### Website
 
-Run these commands in `apps/web`. Do the first two steps once.
-
-1. Install the packages with `npm ci`.
-2. Copy `.env.example` to `.env.local` and put in the two keys of your Clerk application. They are in the Clerk dashboard under **Configure > API keys**. Use the development keys.
-3. Start the website with `npm run dev` and open http://localhost:3000. Press `Ctrl+C` to stop.
+Run these commands in `apps/web`.
 
 | What you want | Command |
 |---|---|
+| Start it on http://localhost:3000 | `npm run dev` |
 | Check the code | `npm run lint` |
 | Check the types | `npm run typecheck` |
 | Build it as for the live website | `npm run build` |
 | Run the browser tests. Stop the website and the backend first | `npm test` |
 
-The browser tests use Microsoft Edge, `.env.local` and the backend's `.env` with your `CLERK_ISSUER`. They start the website and a backend with a temporary database by themselves, and create two made-up users in your Clerk development application.
+The browser tests need Microsoft Edge, `apps/web/.env.local`, and `CLERK_ISSUER` and `CLERK_SECRET_KEY` in `services/backend/.env`. They start the website and a backend by themselves, and create two made-up users, Anna and Ben, in your Clerk development application. The backend must start within 5 minutes, so before the first run, run `mvn test-compile` once in `services/backend`.
 
-To try sign-up without a real email address, use one like `name+clerk_test@example.com`. No email is sent, and the code is always `424242`. This works only with development keys.
+The backend of the browser tests uses a temporary database. To use the Supabase database in `services/backend/.env` instead, as in the weekly check, set `TEST_DATABASE` to `supabase`. Anna and Ben are then saved in that database.
 
-### Add a dashboard page
-
-1. Create it in `app/(dashboard)`, and start the page with `await auth.protect()`. `npm run lint` fails without it.
-2. Add its address to the menu in `components/dashboard/app-sidebar.tsx`.
-3. Add its address to `tests/signed-out.spec.ts`.
-4. Get its data from the backend with a function in `lib/backend.ts`.
+| Shell | Command |
+|---|---|
+| bash, zsh, Git Bash | `TEST_DATABASE=supabase npm test` |
+| PowerShell | `$env:TEST_DATABASE="supabase"; npm test; Remove-Item Env:TEST_DATABASE` |
 
 ### Backend
 
@@ -76,53 +94,44 @@ Run these commands in `services/backend`.
 
 | What you want | Command |
 |---|---|
-| Try it without any account. The data is gone when you stop it | `mvn spring-boot:test-run@local` |
+| Try it without Supabase. The data is gone when you stop it | `mvn spring-boot:test-run@local` |
 | Run it with your Supabase database. Do the setup below first | `mvn spring-boot:run` |
 | Run the tests | `mvn verify` |
 
-Then open http://localhost:8080/actuator/health. It must say `"status":"UP"`. Every other address answers 401 without a Clerk token, so use it through the website. Press `Ctrl+C` to stop.
+After either of the first two commands, open http://localhost:8080/actuator/health. It must say `"status":"UP"`. Every other address answers 401 without a Clerk token, so use it through the website. Press `Ctrl+C` to stop.
 
-To accept sign-ins, the backend needs your `CLERK_ISSUER` and `CLERK_SECRET_KEY` in `.env`, also when it runs with the temporary database (step 3 below). It uses the secret key to ask Clerk for the email of each new user. Without it, a new user sees "We could not load this page".
+Both ways need `CLERK_ISSUER` and `CLERK_SECRET_KEY` in `.env` ([First run](#first-run), step 4). The backend uses the secret key to ask Clerk for the email of each new user. Without the two lines it still starts, but no sign-in works, and the dashboard shows "We could not load this page".
 
-### Add an endpoint
-
-1. Take the user from `@AuthenticationPrincipal CurrentUser user`. Never take a user id or a workspace id from the request.
-2. Read and write user data inside `TenantTransaction.run(user, ...)`, not with `@Transactional`. Without it, the database returns no rows.
-3. Add a "wrong user" test, as in `AccountTests`.
+To start it from an IDE, use `services/backend` as the working folder and turn on the Spring profile `dev`. Maven does both by itself.
 
 ### Set up a Supabase database
 
 You do this once for each new database.
 
-1. In Supabase, create a project in the region closest to your users. Generate the database password there and save it in a password manager.
-2. Check the [Data API settings](https://supabase.com/dashboard/project/_/integrations/data_api/settings): `cp` must not be in the list of exposed schemas.
-3. In `services/backend`, copy `.env.example` to `.env`. From the Clerk dashboard, **Configure > API keys**, set `CLERK_ISSUER` to the Frontend API URL and `CLERK_SECRET_KEY` to the secret key, the same one as in `apps/web/.env.local`. With the example values the backend starts, but it cannot check a sign-in.
-4. In Supabase, click **Connect** and choose **Session pooler**. Copy the host, the user and your password to the three database lines in `.env`.
-5. Run the setup. It creates the roles `cp_owner`, `cp_app` and `cp_system`, gives the last two strong passwords, and saves those in `.env`:
+1. In Supabase, create a project with PostgreSQL 17, in the region closest to your users. The setup stops on any other version. Generate the database password there and save it in a password manager.
+2. In the [Data API settings](https://supabase.com/dashboard/project/_/integrations/data_api/settings), never add the schema `cp` to the exposed schemas. Step 4 creates it.
+3. In Supabase, click **Connect** and choose **Session pooler**. In `services/backend/.env`, put the host in `DB_URL` in place of `YOUR-POOLER-HOST`, and keep port 5432 and `?sslmode=require`. Set `DB_MIGRATION_USER` to the user shown there, such as `postgres.abcdefghijkl`, and `DB_MIGRATION_PASSWORD` to the password of step 1. Do not paste the whole connection string.
+4. In `services/backend`, run the setup. It creates the roles `cp_owner`, `cp_app` and `cp_system`, gives the last two strong passwords, and saves those in `.env`:
 
    ```shell
    mvn -q test-compile exec:exec@database-setup
    ```
 
-6. Copy the new passwords from `.env` to your password manager.
-7. Start the backend with `mvn spring-boot:run`. Flyway creates the 48 tables.
+5. Copy the new passwords from `.env` to your password manager.
+6. Start the backend with `mvn spring-boot:run`. Flyway creates the 48 tables.
 
-If the database was already set up by someone else, get `DB_APP_PASSWORD` and `DB_SYSTEM_PASSWORD` from them before step 5. The setup never replaces a password that is in use.
-
-### Change the database
-
-Add a new file such as `V7__what_changes.sql` to `services/backend/src/main/resources/db/migration`, and make the same change in the [schema document](docs/spec/sql/v1.1_reference_schema.sql). A test fails when the two differ. Never edit a migration that has already run.
-
-A new table with user data needs `workspace_id` and its row rules. Then add rows for it to `SEED` in `IsolationTests`: the test fails until you do, and then checks that one user cannot read or change another user's rows. A new table without user data needs a line in `SHARED` in the same test.
+If the database was already set up by someone else, get `DB_APP_PASSWORD` and `DB_SYSTEM_PASSWORD` from them before step 4. The setup never replaces a password that is in use.
 
 ### Database schema tests
 
-They start a temporary PostgreSQL 17 by themselves:
+They start a temporary PostgreSQL 17 by themselves. From the top folder of the repository:
 
 ```shell
 cd docs/spec/sql/schema-check
 mvn -q exec:exec
 ```
+
+Without Maven, run `../../../../services/backend/mvnw -q exec:exec` there instead (in PowerShell: `..\..\..\..\services\backend\mvnw.cmd -q exec:exec`).
 
 The last line must be `passed=171 failed=0`. The first run takes longer, because Maven downloads PostgreSQL.
 
@@ -141,6 +150,31 @@ Every push and pull request runs three checks on GitHub, as set in `.github/work
 The results are on the repository's **Actions** tab, and next to each commit. They need no secrets, so they also run for a pull request from someone else's copy of the repository.
 
 The browser tests do not run on GitHub, because they need the keys of a Clerk application. Run them on your computer with `npm test`.
+
+## Making changes
+
+### Add a dashboard page
+
+In `apps/web`:
+
+1. Create it in `app/(dashboard)`, and start the page with `await auth.protect()`. `npm run lint` fails without it.
+2. Add its address to the menu in `components/dashboard/app-sidebar.tsx`.
+3. Add its address to `tests/signed-out.spec.ts`.
+4. Get its data from the backend with a function in `lib/backend.ts`.
+
+### Add an endpoint
+
+In `services/backend`:
+
+1. Take the user from `@AuthenticationPrincipal CurrentUser user`. Never take a user id or a workspace id from the request.
+2. Read and write user data inside `tenant.run(user, () -> ...)`, where `tenant` is the `TenantTransaction` bean, not with `@Transactional`. Without it, the database returns no rows.
+3. Add a "wrong user" test, as in `AccountTests`.
+
+### Change the database
+
+Add a new file such as `V7__what_changes.sql` to `services/backend/src/main/resources/db/migration`, and make the same change in the [schema document](docs/spec/sql/v1.1_reference_schema.sql). A test fails when the two differ. Never edit a migration that has already run.
+
+A new table with user data needs `workspace_id` and row-level security policies, as in `V6`. Then add rows for it to `SEED` in `IsolationTests`: the test fails until you do, and then checks that one user cannot read or change another user's rows. A new table without user data needs a line in `SHARED` in the same test. A new table also changes the count of 48 tables in `DatabaseTests`.
 
 ## Documents
 

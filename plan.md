@@ -13,7 +13,7 @@
 
 | Week | Days | Goal | Check that must pass | Done |
 |---|---|---|---|---|
-| 1 | 1–7 | Foundation | Two test accounts cannot see each other's data | [ ] |
+| 1 | 1–7 | Foundation | Two test accounts cannot see each other's data | [x] |
 | 2 | 8–14 | Profile and resume | Upload a resume, correct it, confirm it | [ ] |
 | 3 | 15–21 | Job discovery | Real jobs from two permitted sources | [ ] |
 | 4 | 22–28 | Matching | Recommended jobs appear after confirming a resume | [ ] |
@@ -53,9 +53,9 @@ Read first: A 2 and A 3, B 4 and B 11.
 - [x] **Prepare your computer**
   - [x] Install the current LTS version of Node.js (26.15.0, with `fnm`)
   - [x] Check that `java --version`, `mvn --version`, `node --version` and `git --version` all work
-- [ ] **Create accounts**
+- [x] **Create accounts**
   - [x] GitHub, Supabase and Clerk, on their free plans
-  - [ ] Turn on two-step login for each one
+  - [x] Turn on two-step login for each one
 - [x] **Create the repository**
   - [x] Run `git init -b main` in this folder
   - [x] Add a `.gitignore` for `.env*`, `target/`, `node_modules/` and `.next/`
@@ -91,7 +91,7 @@ Read first: A 2 and A 3, B 4 and B 11.
 
 - [ ] **Create the Supabase project**
   - [x] Use PostgreSQL 17
-  - [ ] Use a region close to your users. The project is in Tokyo; decide before the first real user if it moves to Mumbai
+  - [x] Use a region close to your users. The project is in Tokyo, and stays there (decided on 18 December 2026)
   - [ ] Check that `cp` is not in the list of exposed API schemas
 - [ ] **Create the roles**
   - [x] Run PART 0 of the schema once, as `postgres`. The setup command in the README does this
@@ -161,10 +161,10 @@ Read first: A 2 and A 3, B 4 and B 11.
 
 ### Day 7: Week 1 check
 
-- [ ] Create two test accounts and try to open one account's data from the other
-- [ ] Finish anything left from Days 1–6
-- [ ] Update the `README.md` so a new person could run the project
-- [ ] Tag the code `week-1`
+- [x] Create two test accounts and try to open one account's data from the other
+- [ ] Finish anything left from Days 1–6. The code is finished. Two steps of Day 3 and three of Day 4 need your accounts: see task.md, Day 7
+- [x] Update the `README.md` so a new person could run the project
+- [x] Tag the code `week-1`
 
 **Must pass:** two test accounts cannot see each other's data.
 

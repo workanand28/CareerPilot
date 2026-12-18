@@ -7,6 +7,13 @@ if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 // Uses the Microsoft Edge that Windows already has, so there is no extra browser to download.
 const edge = { ...devices["Desktop Edge"], channel: "msedge" };
 
+// The backend uses a temporary database. With TEST_DATABASE=supabase it uses the database in its .env instead, and
+// the two test users are saved there. Use that only to check the real setup, as in the Week 1 check.
+const database = process.env.TEST_DATABASE ?? "temporary";
+if (database !== "temporary" && database !== "supabase") {
+  throw new Error(`TEST_DATABASE must be "temporary" or "supabase", not "${database}"`);
+}
+
 export default defineConfig({
   testDir: "./tests",
   forbidOnly: !!process.env.CI,
@@ -21,7 +28,7 @@ export default defineConfig({
   // the tests would save their users there.
   webServer: [
     {
-      command: "mvn -q spring-boot:test-run@local",
+      command: database === "supabase" ? "mvn -q spring-boot:run" : "mvn -q spring-boot:test-run@local",
       cwd: "../../services/backend",
       url: "http://localhost:8080/actuator/health",
       reuseExistingServer: false,
