@@ -43,6 +43,23 @@ class ProfileHistory {
                                FROM cp.%s x WHERE x.profile_id = p.id)""".formatted(section.get(0), section.get(1)))
                     .collect(joining()));
 
+    /**
+     * Months of employment (amendment, section 9.2): the confirmed jobs with a start date, counted once where they
+     * overlap. Projects never count. A job with no end date counts until today. Each stretch of work counts its
+     * whole months.
+     */
+    private static final String COUNT_MONTHS = """
+            UPDATE cp.candidate_profiles p
+               SET experience_months = coalesce((
+                     SELECT sum(extract(year FROM age(upper(work.stretch), lower(work.stretch))) * 12
+                                + extract(month FROM age(upper(work.stretch), lower(work.stretch))))
+                       FROM unnest((
+                              SELECT range_agg(daterange(e.start_date, least(coalesce(e.end_date, current_date), current_date), '[]'))
+                                FROM cp.candidate_experiences e
+                               WHERE e.profile_id = p.id AND e.fact_status = 'CONFIRMED' AND e.start_date <= current_date
+                            )) AS work(stretch)), 0)
+             WHERE p.id = ?""";
+
     private static final String SAVE_FIRST = """
             INSERT INTO cp.candidate_profile_versions (workspace_id, profile_id, profile_version, snapshot, created_by)
             SELECT p.workspace_id, p.id, p.profile_version, %s, :user
@@ -82,7 +99,8 @@ class ProfileHistory {
     /**
      * Runs {@code work} on the candidate's profile and saves the result as the next version. The profile stays
      * locked until the transaction ends, so two changes to one profile wait for each other and get one version
-     * each. A change that leaves every fact as it was adds no version.
+     * each. A change that leaves every fact as it was adds no version. Before the copy, the months of experience
+     * are counted again, so they always agree with the jobs.
      *
      * @param work gets the profile's id. What it returns, this returns
      * @throws ApiException {@code PROFILE_NOT_FOUND} when the candidate has no profile yet
@@ -95,6 +113,7 @@ class ProfileHistory {
                 .optional()
                 .orElseThrow(() -> new ApiException(ErrorCode.PROFILE_NOT_FOUND));
         T result = work.apply(profile);
+        database.sql(COUNT_MONTHS).param(profile).update();
         database.sql(SAVE_IF_CHANGED).param("user", user.id()).param("profile", profile).update();
         return result;
     }
