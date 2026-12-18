@@ -20,7 +20,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The candidate's profile: one per workspace (v1.0 blueprint, sections 2.4 and 8.3). Each method finds the
- * workspace from the signed-in user, never from the request, and the database shows it no other workspace.
+ * workspace from the signed-in user, never from the request, and the database shows it no other workspace. Each
+ * change is saved as a new version by {@link ProfileHistory}.
  */
 @Service
 class ProfileService {
@@ -30,11 +31,13 @@ class ProfileService {
             work_authorization::text AS eligibility, profile_version, confirmed_at, created_at, updated_at""";
 
     private final TenantTransaction tenant;
+    private final ProfileHistory history;
     private final JdbcClient database;
     private final JsonMapper json;
 
-    ProfileService(TenantTransaction tenant, JdbcClient database, JsonMapper json) {
+    ProfileService(TenantTransaction tenant, ProfileHistory history, JdbcClient database, JsonMapper json) {
         this.tenant = tenant;
+        this.history = history;
         this.database = database;
         this.json = json;
     }
@@ -43,17 +46,23 @@ class ProfileService {
         return tenant.run(user, () -> read(user));
     }
 
-    /** Refused with {@code PROFILE_EXISTS} when the workspace has one, also when two requests arrive together. */
+    /**
+     * Creates the profile as version 1. Refused with {@code PROFILE_EXISTS} when the workspace has one, also when
+     * two requests arrive together.
+     */
     Profile create(CurrentUser user, ProfileDetails details) {
         return tenant.run(user, () -> {
-            int added = withDetails(database.sql("""
+            UUID profile = withDetails(database.sql("""
                     INSERT INTO cp.candidate_profiles
                            (workspace_id, full_name, contact_email, phone, headline, summary, country_code, city)
                     VALUES (:workspace, :fullName, :contactEmail, :phone, :headline, :summary, :countryCode, :city)
-                    ON CONFLICT (workspace_id) DO NOTHING"""), user, details).update();
-            if (added == 0) {
-                throw new ApiException(ErrorCode.PROFILE_EXISTS);
-            }
+                    ON CONFLICT (workspace_id) DO NOTHING
+                    RETURNING id"""), details)
+                    .param("workspace", user.workspaceId())
+                    .query(UUID.class)
+                    .optional()
+                    .orElseThrow(() -> new ApiException(ErrorCode.PROFILE_EXISTS));
+            history.start(user, profile);
             return read(user).orElseThrow();
         });
     }
@@ -61,12 +70,12 @@ class ProfileService {
     /** Replaces the details. The eligibility answers and the facts from a resume stay as they are. */
     Profile update(CurrentUser user, ProfileDetails details) {
         return tenant.run(user, () -> {
-            int changed = withDetails(database.sql("""
+            history.change(user, profile -> withDetails(database.sql("""
                     UPDATE cp.candidate_profiles
                        SET full_name = :fullName, contact_email = :contactEmail, phone = :phone, headline = :headline,
-                           summary = :summary, country_code = :countryCode, city = :city, updated_at = now()
-                     WHERE workspace_id = :workspace"""), user, details).update();
-            return found(changed, user);
+                           summary = :summary, country_code = :countryCode, city = :city
+                     WHERE id = :profile"""), details).param("profile", profile).update());
+            return read(user).orElseThrow();
         });
     }
 
@@ -79,19 +88,17 @@ class ProfileService {
                 new Relocation(answers.relocation().willing(), answers.relocation().cities()), answers.timeZones(),
                 Instant.now().truncatedTo(ChronoUnit.MILLIS));
         return tenant.run(user, () -> {
-            int changed = database.sql("""
-                    UPDATE cp.candidate_profiles SET work_authorization = CAST(:eligibility AS jsonb), updated_at = now()
-                     WHERE workspace_id = :workspace""")
+            history.change(user, profile -> database.sql(
+                            "UPDATE cp.candidate_profiles SET work_authorization = CAST(:eligibility AS jsonb) WHERE id = :profile")
                     .param("eligibility", json.writeValueAsString(eligibility))
-                    .param("workspace", user.workspaceId())
-                    .update();
-            return found(changed, user);
+                    .param("profile", profile)
+                    .update());
+            return read(user).orElseThrow();
         });
     }
 
-    private static StatementSpec withDetails(StatementSpec statement, CurrentUser user, ProfileDetails details) {
+    private static StatementSpec withDetails(StatementSpec statement, ProfileDetails details) {
         return statement
-                .param("workspace", user.workspaceId())
                 .param("fullName", details.fullName())
                 .param("contactEmail", details.contactEmail())
                 .param("phone", details.phone())
@@ -99,13 +106,6 @@ class ProfileService {
                 .param("summary", details.summary())
                 .param("countryCode", details.countryCode())
                 .param("city", details.city());
-    }
-
-    private Profile found(int changed, CurrentUser user) {
-        if (changed == 0) {
-            throw new ApiException(ErrorCode.PROFILE_NOT_FOUND);
-        }
-        return read(user).orElseThrow();
     }
 
     private Optional<Profile> read(CurrentUser user) {
