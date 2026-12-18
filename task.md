@@ -19,7 +19,7 @@ What is built, how it was tested, and what is still open. Newest day first.
 | Website | Landing page, sign-up, sign-in, sign-out and a dashboard with the email and plan. 8 browser tests passed, one of them with two accounts that try to open each other's data | `apps/web` |
 | Sign-in (Clerk) | Development application with email verification. The live one comes on Day 64 | Clerk dashboard, `apps/web/.env.local`, `services/backend/.env` |
 | CI | GitHub Actions on every push and pull request: the backend's build and tests, the schema tests, and the website's lint, type check and build. All pass on GitHub | `.github/workflows/checks.yml`, the Actions tab on GitHub |
-| GitHub | Pushed up to Week 1, with the tag `week-1`. Day 8 is not pushed yet. The repository is public | [workanand28/CareerPilot](https://github.com/workanand28/CareerPilot) |
+| GitHub | Pushed up to Day 8. Week 1 has the tag `week-1`. The repository is public | [workanand28/CareerPilot](https://github.com/workanand28/CareerPilot) |
 
 **Next:** Day 9, the profile pages: an onboarding step for each part of the profile, honest forms, and a page to view and edit everything.
 
@@ -90,6 +90,7 @@ What is built, how it was tested, and what is still open. Newest day first.
   - No row-level security on `candidate_skills`, and a change not limited to the profile: caught
   - The list not limited to the profile, with row-level security still on: the test passed, because the database still hid Anna's rows. This is the second layer doing its job
 - The schema tests were not run again: no SQL changed today.
+- [Run on GitHub](https://github.com/workanand28/CareerPilot/actions/runs/50295242670) after the push: all three checks passed on Ubuntu 24.04. Backend 36 seconds, schema tests 19 seconds, website 38 seconds.
 
 **Good to know**
 
