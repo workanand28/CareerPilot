@@ -8,20 +8,20 @@ What is built, how it was tested, and what is still open. Newest day first.
 
 ## Status on 18 December 2026
 
-**Now:** Day 5 of 70 is done, and Day 6 has started: the database tests run on the same temporary PostgreSQL as the schema tests. A new user can sign up with the Supabase database and sees their own email and plan on the dashboard. The backend gets the email of a new user from Clerk's API, so no setting in the Clerk dashboard is needed. Three small steps of Day 3 are open, and two-step login of Day 1.
+**Now:** Day 5 of 70 is done, and most of Day 6 is done: tests prove that users cannot read or change each other's data, and that bad tokens are refused. A new user can sign up with the Supabase database and sees their own email and plan on the dashboard. The backend gets the email of a new user from Clerk's API, so no setting in the Clerk dashboard is needed. Three small steps of Day 3 are open, and two-step login of Day 1.
 
 | Part | State | Where |
 |---|---|---|
 | Design | Ready. A 14 lists the open decisions | `docs/spec` |
 | Database schema | Revision 3, 48 tables in six Flyway migrations. They run on Supabase (PostgreSQL 17.12) | `docs/spec/sql`, `services/backend/src/main/resources/db/migration` |
 | Schema tests | 171 passed, 0 failed | `docs/spec/sql/schema-check` |
-| Backend | Accepts Clerk sign-ins, gets the email of each new user from Clerk's API, creates their workspace, and answers `/me` and `/workspaces/current`. 107 tests passed | `services/backend` |
+| Backend | Accepts Clerk sign-ins, gets the email of each new user from Clerk's API, creates their workspace, and answers `/me` and `/workspaces/current`. Tests prove that users cannot see each other's data. 267 tests passed | `services/backend` |
 | Website | Landing page, sign-up, sign-in, sign-out and a dashboard with the email and plan. 7 browser tests passed | `apps/web` |
 | Sign-in (Clerk) | Development application with email verification. The live one comes on Day 64 | Clerk dashboard, `apps/web/.env.local`, `services/backend/.env` |
 | CI | Not started (Day 6) | |
 | GitHub | Pushed. The repository is public | [workanand28/CareerPilot](https://github.com/workanand28/CareerPilot) |
 
-**Next:** the rest of Day 6: the isolation tests, and the checks on GitHub.
+**Next:** the rest of Day 6: the checks on every push with GitHub Actions.
 
 ---
 
@@ -36,22 +36,43 @@ What is built, how it was tested, and what is still open. Newest day first.
 - [x] **Database tests** in `services/backend/src/test/java/com/careerpilot/database`
   - [x] They have used a temporary PostgreSQL since Day 3 (`TestDatabase`): zonky `embedded-postgres` 2.1.0 with PostgreSQL 17.12.0, the same as the schema tests. Docker and a local PostgreSQL are not needed
   - [x] New test `DatabaseTests.theTestsUseTheSameEmbeddedPostgresAsTheSchemaTests`: the PostgreSQL parts and versions in `services/backend/pom.xml` and `docs/spec/sql/schema-check/pom.xml` must be the same, and the running test server must be that version
+- [x] **Isolation tests** in `database/IsolationTests`, through the application's own connections (`cp_app`) and `TenantTransaction`
+  - [x] Two users, Anna and Ben, get a row in every table and view with user data: 37 tables and 2 views
+  - [x] User A cannot read or change user B's data. For each table, Ben sees none of Anna's rows, and cannot update, delete, add a row to Anna's data, or move his own row to her. Anna's rows are unchanged afterwards
+  - [x] With no tenant context, no rows come back, outside a transaction and in a transaction without the helper. Nothing can be updated or deleted
+  - [x] A reused database connection does not keep the last user's context: after a finished transaction, after an exception and after an SQL error. Ben then sees only his own data on the connection that Anna used
+  - [x] A guard: a new table with `workspace_id` fails until it has rows in `SEED`. A new table without `workspace_id` that the application can read fails until it is named in `SHARED`, with the reason
+- [x] **Expired or fake tokens** in `security/SignInTests`
+  - [x] 16 bad tokens are refused with 401 at every address of the API, not only at `/me`. The addresses come from the controllers, so a new endpoint is checked too
+  - [x] New bad tokens: empty, without an expiry, without a user, and with a blank user
+  - [x] A refused token creates no account and does not ask Clerk
+  - [x] A good token counts only in the `Authorization` header: not in the address, not in Clerk's cookie `__session`, not as `Basic`
+- [x] **Fixed in `ClerkTokenValidator`:** a token without an expiry was accepted, a token without a user got 500, and a token with a blank user was accepted and created an account for the user " ". Now all three get 401. Clerk sets both claims, so a real token was never affected
 
 **Tested**
 
-- `mvn verify`: 107 passed, 0 failed (106 before, plus the new test).
+- `mvn verify`: 267 passed, 0 failed (106 before Day 6, plus 1 database test, 154 isolation tests and 6 sign-in tests).
 - Schema tests: `passed=171 failed=0`.
 - Broke it on purpose: with PostgreSQL 17.6.0 in the schema tests' `pom.xml`, the new test failed and named both versions.
 - Both builds bring the same PostgreSQL 17.12.0 programs for Windows, Linux (also Alpine) and macOS (Intel and Apple). Linux is what GitHub Actions needs.
+- Isolation tests: 154 passed in about 18 seconds. 39 tables and views checked for reading as the wrong user, 37 tables for changes as the wrong user, the same 39 and 37 again with no tenant context, plus the guard and the reused connection.
+- Sign-in tests: 31 passed, now with every bad token at every address.
+- Broke the isolation on purpose, in four ways. The tests caught all four:
+  - `cover_letters` open to every user, and `daily_reports` without row security: Ben saw Anna's rows, no context showed both, and Ben's update changed Anna's row.
+  - `job_imports` checked only on reading: Ben's copy of Anna's row passed the row rules and was stopped only by the duplicate key.
+  - `TenantTransaction` with `set_config(..., false)`: the reused connection still had Anna's workspace and user, and showed her profile.
+- Before the fix, the new tokens without an expiry and with a blank user were accepted (200), and the one without a user got 500.
 
 **Good to know**
 
 - To change the version of PostgreSQL for the tests, change both `pom.xml` files. The backend's test fails until they match.
 - The JDBC driver is not part of this check. The backend uses the one Spring Boot chooses (42.7.14), the schema tests 42.7.15.
+- A new table with user data: add `workspace_id` and its row rules, then add rows for it to `SEED` in `IsolationTests`. The seed writes as the administrator of the test server, without triggers, because the business rules are the schema tests' job.
+- Ben cannot add a submission attempt to Anna's application, but the refusal comes from the trigger of `application_attempts` ("submission blocked", `CPS03`), before the row rules. The test accepts this one exception.
+- The database logs each refusal as `ERROR` during the tests. That is expected.
 
 **Still open**
 
-- [ ] The isolation tests: user A cannot read or change user B's data, no tenant context means no rows, a reused connection keeps no context, and an expired or fake token is refused
 - [ ] Checks on every push with GitHub Actions: backend build and tests, the schema tests, and the website's lint, type check and build
 
 **Rules check**

@@ -6,7 +6,9 @@ import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
 
-/** The checks that only Clerk tokens need. Spring checks the signature, the issuer and the expiry by itself. */
+/**
+ * The checks that Spring does not do. Spring checks the signature, the issuer, and the expiry if there is one.
+ */
 @Component
 class ClerkTokenValidator implements OAuth2TokenValidator<Jwt> {
 
@@ -18,6 +20,14 @@ class ClerkTokenValidator implements OAuth2TokenValidator<Jwt> {
 
     @Override
     public OAuth2TokenValidatorResult validate(Jwt token) {
+        // Spring accepts a token without an expiry, which would never expire. Clerk always sets one.
+        if (token.getExpiresAt() == null) {
+            return refuse("The token has no expiry");
+        }
+        // The Clerk user id. Without it the backend would find nobody, or create an account for a blank name.
+        if (token.getSubject() == null || token.getSubject().isBlank()) {
+            return refuse("The token names no user");
+        }
         // The website that the token was made for. Clerk leaves it out when the browser did not say where the
         // request came from, and its guide says to accept such a token.
         String authorizedParty = token.getClaimAsString("azp");

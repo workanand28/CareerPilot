@@ -148,11 +148,11 @@ Read first: A 2 and A 3, B 4 and B 11.
 
 - [x] **Set up database tests**
   - [x] Use the same embedded PostgreSQL as the schema tests, so Docker is not needed
-- [ ] **Write the isolation tests**
-  - [ ] User A cannot read or change user B's data
-  - [ ] With no tenant context, no rows come back
-  - [ ] A reused database connection does not keep the last user's context
-  - [ ] An expired or fake token is refused
+- [x] **Write the isolation tests**
+  - [x] User A cannot read or change user B's data
+  - [x] With no tenant context, no rows come back
+  - [x] A reused database connection does not keep the last user's context
+  - [x] An expired or fake token is refused
 - [ ] **Run checks on every push** with GitHub Actions
   - [ ] Backend build and tests, plus the schema tests
   - [ ] Website lint, type check and build

@@ -11,8 +11,8 @@ Day 5 of 70 is done (15 December 2026).
 | Part | Works now | Next |
 |---|---|---|
 | Website | Landing page, sign-up with email verification, sign-in, sign-out and a dashboard that shows your email and plan | Profile pages (Day 9) |
-| Backend | Accepts sign-ins from the website, creates a workspace for each new user and answers `GET /api/v1/me` and `GET /api/v1/workspaces/current` | More tests that users are isolated (Day 6) |
-| Database | 48 tables on Supabase. Rules in the database keep each user's data apart | |
+| Backend | Accepts sign-ins from the website, creates a workspace for each new user and answers `GET /api/v1/me` and `GET /api/v1/workspaces/current` | Profile endpoints (Day 8) |
+| Database | 48 tables on Supabase. Rules in the database keep each user's data apart, and tests check this for every table | |
 | Automatic checks on GitHub | Not started | Day 6 |
 
 [task.md](task.md) has the details of each day, and [plan.md](plan.md) has all 70 days.
@@ -110,6 +110,8 @@ If the database was already set up by someone else, get `DB_APP_PASSWORD` and `D
 ### Change the database
 
 Add a new file such as `V7__what_changes.sql` to `services/backend/src/main/resources/db/migration`, and make the same change in the [schema document](docs/spec/sql/v1.1_reference_schema.sql). A test fails when the two differ. Never edit a migration that has already run.
+
+A new table with user data needs `workspace_id` and its row rules. Then add rows for it to `SEED` in `IsolationTests`: the test fails until you do, and then checks that one user cannot read or change another user's rows. A new table without user data needs a line in `SHARED` in the same test.
 
 ### Database schema tests
 
